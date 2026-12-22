@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="工場・ビル・商業施設向けの契約電力計算、変圧器容量（kVA）計算、デマンド削減ROIシミュレーション、キュービクル増設判定、EV充電器の電気代試算をオフラインで即断できる無料実務電卓。Transformer capacity calculator & peak demand reduction ROI.">
+<title id="docTitle">契約電力 計算・変圧器 容量 計算＆デマンド 削減 シミュレーション v2 | Power Capacity &amp; Peak Demand ROI Calc v2</title>
+<!-- Google AdSense 本番スクリプト -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8713063737815422" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#f1f5f9;--card:#ffffff;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#0284c7;--primary-hover:#0369a1;--safe:#15803d;--safe-bg:#dcfce7;--caution:#b45309;--caution-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2;--input-bg:#f8fafc;--shadow:0 2px 8px rgba(15,23,42,.08);--flash:#bae6fd;--step-badge:#e0f2fe;--step-text:#0369a1;--svg-grid:#e2e8f0;--svg-pos:#16a34a;--svg-neg:#dc2626}
+[data-theme="dark"]{--bg:#090d16;--card:#111827;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#38bdf8;--primary-hover:#0ea5e9;--safe:#4ade80;--safe-bg:#052e16;--caution:#fbbf24;--caution-bg:#451a03;--danger:#f87171;--danger-bg:#450a0a;--input-bg:#1e293b;--shadow:0 2px 10px rgba(0,0,0,.45);--flash:#0c4a6e;--step-badge:#0c4a6e;--step-text:#7dd3fc;--svg-grid:#1e293b;--svg-pos:#4ade80;--svg-neg:#f87171}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;max-width:100%;min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP","Microsoft YaHei","Malgun Gothic",sans-serif;line-height:1.5;direction:ltr;overflow-x:hidden}
+body{padding-bottom:32px}
+.header{background:var(--card);border-bottom:2px solid var(--border);padding:10px 14px;position:sticky;top:0;z-index:45;box-shadow:var(--shadow)}
+.header-inner{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.brand h1{font-size:1rem;font-weight:800;line-height:1.3;color:var(--text)}
+.brand-sub{font-size:.74rem;color:var(--muted);margin-top:2px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.btn-tool,.lang-select{background:var(--input-bg);color:var(--text);border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font-size:16px;font-weight:700;cursor:pointer;min-height:38px}
+.btn-tool{font-size:.82rem}
+.btn-tool:active{transform:scale(.97)}
+
+/* スマホ縦画面用・結果固定ミニバー */
+.sticky-mini-bar{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 12px;background:var(--safe-bg);color:var(--safe);border-bottom:1.5px solid var(--safe);font-size:.82rem;font-weight:800;position:sticky;top:0;z-index:40;text-align:center;line-height:1.25}
+.sticky-mini-bar.caution{background:var(--caution-bg);color:var(--caution);border-color:var(--caution)}
+.sticky-mini-bar.danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+@media(min-width:860px){.sticky-mini-bar{display:none}}
+
+/* AdSense 広告枠（審査通過後自動反映・空白防止） */
+.ad-slot{display:block;max-width:1120px;margin:10px auto;padding:0 14px;text-align:center}
+
+.container{width:100%;max-width:1120px;margin:0 auto;padding:14px;display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:860px){.container{grid-template-columns:1.08fr .92fr;align-items:start}}
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);width:100%;max-width:100%}
+.card-title{font-size:.98rem;font-weight:800;margin-bottom:12px;padding-bottom:8px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* 2ステップ視覚分離ブロック */
+.step-block{border:1.5px solid var(--border);border-radius:12px;padding:14px;background:var(--card);margin-bottom:14px}
+.step-block:last-child{margin-bottom:0}
+.step-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--border);flex-wrap:wrap}
+.step-badge{background:var(--step-badge);color:var(--step-text);font-size:.76rem;font-weight:900;padding:3px 9px;border-radius:999px;letter-spacing:.03em}
+.step-title{font-size:.95rem;font-weight:800;color:var(--text)}
+.step-desc{font-size:.75rem;color:var(--muted);width:100%;margin-top:2px}
+
+.grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:520px){.grid-2{grid-template-columns:1fr 1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.82rem;font-weight:700;color:var(--text)}
+.hint{font-size:.74rem;color:var(--muted);line-height:1.35}
+.input-row{display:flex;align-items:center;gap:4px;width:100%}
+/* iPhone Safari 自動ズーム防止: font-size 16px 以上必須 */
+.inp{width:100%;min-width:0;background:var(--input-bg);color:var(--text);border:1.5px solid var(--border);border-radius:8px;padding:9px 10px;font-size:16px;font-weight:700;transition:background-color .25s,border-color .25s}
+.inp:focus{outline:none;border-color:var(--primary)}
+.inp.num{text-align:right;font-variant-numeric:tabular-nums}
+.inp.flash{background:var(--flash)!important;border-color:var(--primary)!important}
+.step-btn{flex:0 0 38px;height:42px;background:var(--input-bg);color:var(--text);border:1.5px solid var(--border);border-radius:8px;font-size:1.1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.step-btn:active{background:var(--primary);color:#fff}
+
+/* ワンタップ加算チップ & 追加設備明細リスト */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--input-bg);color:var(--text);border:1.5px solid var(--border);border-radius:20px;padding:6px 11px;font-size:.78rem;font-weight:700;cursor:pointer}
+.chip:active{background:var(--primary);color:#fff}
+.chip-clear{border-color:var(--danger);color:var(--danger)}
+.equip-list-wrap{margin-top:10px;border:1.5px solid var(--border);border-radius:10px;padding:10px;background:var(--input-bg)}
+.equip-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.equip-list-title{font-size:.82rem;font-weight:800;color:var(--text)}
+.equip-rows{display:flex;flex-direction:column;gap:8px}
+.equip-row{display:grid;grid-template-columns:1.5fr .9fr .7fr auto;gap:6px;align-items:center}
+@media(max-width:480px){.equip-row{grid-template-columns:1fr 1fr;gap:6px;padding-bottom:8px;border-bottom:1px dashed var(--border)}}
+.equip-row .inp{padding:6px 8px;font-size:16px}
+.btn-del-row{background:transparent;color:var(--danger);border:1.5px solid var(--danger);border-radius:8px;height:38px;padding:0 10px;font-weight:800;cursor:pointer;font-size:.85rem}
+.equip-total-bar{margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:.82rem;font-weight:800;color:var(--text);line-height:1.45}
+.equip-eff-note{color:var(--primary);font-weight:700}
+
+/* アコーディオン */
+.accordion-btn{width:100%;margin-top:12px;background:var(--input-bg);color:var(--text);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.85rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px}
+.accordion-panel{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);flex-direction:column;gap:12px}
+.accordion-panel.open{display:flex}
+.toggle-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--input-bg);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:700}
+.toggle-row input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* 判定ボックス & スライダー */
+.status-box{border-radius:12px;padding:14px;border:2px solid var(--border);margin-bottom:12px}
+.status-safe{background:var(--safe-bg);border-color:var(--safe);color:var(--safe)}
+.status-caution{background:var(--caution-bg);border-color:var(--caution);color:var(--caution)}
+.status-danger{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
+.status-badge{font-size:1.2rem;font-weight:900;letter-spacing:.02em;display:block}
+.status-sub{font-size:.86rem;font-weight:800;margin-top:6px;color:var(--text)}
+.meter-wrap{width:100%;height:16px;background:var(--input-bg);border:1.5px solid var(--border);border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.meter-fill{height:100%;width:0%;transition:width .25s ease,background-color .25s ease}
+.meter-labels{display:flex;justify-content:space-between;font-size:.74rem;font-weight:700;color:var(--muted)}
+.advice-box{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.advice-line{font-size:.78rem;font-weight:700;color:var(--text);background:rgba(255,255,255,.55);border-radius:6px;padding:5px 8px;border:1px solid rgba(15,23,42,.12)}
+[data-theme="dark"] .advice-line{background:rgba(15,23,42,.45);border-color:rgba(255,255,255,.15)}
+
+.quick-sliders{background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+.slider-row{display:flex;flex-direction:column;gap:4px}
+.slider-head{display:flex;justify-content:space-between;font-size:.8rem;font-weight:800;color:var(--text)}
+.slider-row input[type="range"]{width:100%;accent-color:var(--primary);height:22px;cursor:pointer}
+
+.svg-chart-wrap{background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px}
+.svg-chart-title{font-size:.8rem;font-weight:800;color:var(--text);margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.svg-chart-wrap svg{width:100%;height:auto;display:block}
+
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kpi{background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px;min-width:0}
+.kpi-label{font-size:.73rem;font-weight:700;color:var(--muted)}
+.kpi-val{font-size:1.1rem;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi-val.big{font-size:1.28rem;color:var(--primary)}
+.btn-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn-primary,.btn-secondary{flex:1 1 140px;padding:11px 14px;border-radius:10px;font-size:.88rem;font-weight:800;cursor:pointer;border:none;text-align:center;min-height:44px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:active{background:var(--primary-hover)}
+.btn-secondary{background:var(--input-bg);color:var(--text);border:1.5px solid var(--border)}
+.disclaimer-inline{margin-top:12px;padding:9px 11px;border-radius:8px;background:var(--input-bg);border:1px solid var(--border);font-size:.74rem;color:var(--muted);line-height:1.45}
+.practical-note{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--caution-bg);border:1px solid var(--caution);font-size:.74rem;font-weight:700;color:var(--text);line-height:1.45}
+
+.saved-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.saved-item{background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.saved-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.saved-name{font-weight:800;font-size:.9rem}
+.saved-meta{font-size:.78rem;color:var(--muted);line-height:1.4}
+.saved-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn-mini{padding:5px 9px;font-size:.75rem;font-weight:700;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;min-height:32px}
+
+.seo-section{max-width:1120px;margin:8px auto 0;padding:0 14px}
+.seo-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.seo-card h2{font-size:1rem;font-weight:800;margin-bottom:8px}
+.seo-card h3{font-size:.9rem;font-weight:800;margin:12px 0 4px}
+.seo-card p{font-size:.83rem;color:var(--muted);line-height:1.65}
+.footer{max-width:1120px;margin:16px auto 24px;padding:14px;text-align:center;font-size:.78rem;color:var(--muted);border-top:1px solid var(--border)}
+.footer a{color:var(--primary);font-weight:700;text-decoration:none;margin:0 8px}
+
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(2,6,23,.78);z-index:100;align-items:center;justify-content:center;padding:14px}
+.modal-backdrop.show{display:flex}
+.modal-box{background:var(--card);color:var(--text);border:2px solid var(--border);border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.modal-title{font-size:1.05rem;font-weight:900;margin-bottom:10px}
+.modal-body{font-size:.84rem;line-height:1.55;color:var(--text);margin-bottom:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-size:.84rem;font-weight:700;z-index:120;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 4px 12px rgba(0,0,0,.35);max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+
+/* A4印刷・PDF保存 最適化スタイル */
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body{background:#fff!important;color:#000!important;padding:0!important}
+  .header,.sticky-mini-bar,.ad-slot,.toolbar,.chips,.step-btn,.btn-group,.btn-mini,.btn-del-row,.quick-sliders,.accordion-btn,.seo-section,.footer,.toast,.modal-backdrop{display:none!important}
+  .container{display:block!important;padding:0!important;max-width:100%!important}
+  .card,.step-block,.kpi,.status-box,.svg-chart-wrap,.equip-list-wrap{background:#fff!important;color:#000!important;border:1px solid #666!important;box-shadow:none!important;break-inside:avoid;margin-bottom:8px!important;padding:10px!important}
+  .inp{background:#fff!important;color:#000!important;border:none!important;padding:2px!important}
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <h1 data-i18n="app_h1">契約電力・変圧器容量＆デマンド削減ROI即断シミュレータ v2</h1>
+      <div class="brand-sub" data-i18n="app_sub">変圧器容量計算・キュービクル増設判定・EV充電器電気代試算（完全無料・ブラウザ完結）</div>
+    </div>
+    <div class="toolbar">
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="auto" data-i18n="lang_auto">🌐 AUTO (自動判定)</option>
+        <option value="ja">日本語</option>
+        <option value="en">English</option>
+        <option value="zh">简体中文</option>
+        <option value="ko">한국어</option>
+        <option value="es">Español</option>
+        <option value="pt">Português</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+      </select>
+      <button type="button" id="themeBtn" class="btn-tool" data-i18n="btn_theme">🌓 表示切替</button>
+      <button type="button" id="shareBtn" class="btn-tool" data-i18n="btn_share">🔗 同僚に紹介</button>
+    </div>
+  </div>
+</header>
+
+<!-- スマホ縦画面用・結果固定ミニバー -->
+<div id="stickyMiniBar" class="sticky-mini-bar" aria-live="polite">
+  負荷率 72.0%（SAFE）｜残り余裕 24.0 kVA
+</div>
+
+<!-- AdSense 広告枠（上部・レスポンシブ） -->
+<div class="ad-slot" id="adSlotTop">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-8713063737815422"
+       data-ad-slot="6346072913"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<main class="container">
+  <!-- 入力カード（Step 1 / Step 2 視覚分離） -->
+  <section class="card" aria-labelledby="inputHeading">
+    <div class="card-title">
+      <span id="inputHeading" data-i18n="sec_basic_input">⚡ 入力シミュレーション条件</span>
+      <button type="button" id="resetDefaultBtn" class="btn-mini" data-i18n="btn_reset_default">↺ 初期値にリセット</button>
+    </div>
+
+    <!-- Step 1: 変圧器と負荷のチェック -->
+    <div class="step-block">
+      <div class="step-header">
+        <span class="step-badge">STEP 1</span>
+        <span class="step-title" data-i18n="step1_title">変圧器と負荷のチェック</span>
+        <span class="step-desc" data-i18n="step1_desc">変圧器がパンクしないか確認するだけなら、このStep 1だけで即断できます。</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="siteName" data-i18n="lbl_site_name">拠点・設備メモ名</label>
+          <input type="text" id="siteName" class="inp" data-i18n-placeholder="ph_site_name" placeholder="例：本社ビルEV充電器3台導入案">
+        </div>
+        <div class="field">
+          <label for="currencySymbol" data-i18n="lbl_currency">通貨記号（任意入力・選択）</label>
+          <div class="input-row">
+            <input type="text" id="currencySymbol" class="inp" value="¥" maxlength="6" style="max-width:86px;text-align:center;">
+            <select id="currencyPreset" class="lang-select" style="flex:1;min-width:0;" aria-label="Currency Preset">
+              <option value="¥">¥ (JPY/CNY)</option>
+              <option value="$">$ (USD)</option>
+              <option value="€">€ (EUR)</option>
+              <option value="£">£ (GBP)</option>
+              <option value="₩">₩ (KRW)</option>
+              <option value="R$">R$ (BRL)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="transKva" data-i18n="lbl_trans_kva">現在の受電 / 変圧器容量 (kVA)</label>
+          <div class="input-row">
+            <button type="button" class="step-btn" data-target="transKva" data-step="-10">−</button>
+            <input type="text" inputmode="decimal" id="transKva" class="inp num comma-num" value="300">
+            <button type="button" class="step-btn" data-target="transKva" data-step="10">＋</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="currPf" data-i18n="lbl_curr_pf">現在の平均力率 (%)</label>
+          <div class="input-row">
+            <button type="button" class="step-btn" data-target="currPf" data-step="-1">−</button>
+            <input type="text" inputmode="decimal" id="currPf" class="inp num comma-num" value="85">
+            <button type="button" class="step-btn" data-target="currPf" data-step="1">＋</button>
+          </div>
+        </div>
+
+        <div class="field" style="grid-column:1/-1;">
+          <label for="currPeakKw" data-i18n="lbl_curr_peak">現在のピーク電力 / デマンド (kW)</label>
+          <div class="input-row">
+            <button type="button" class="step-btn" data-target="currPeakKw" data-step="-5">−</button>
+            <input type="text" inputmode="decimal" id="currPeakKw" class="inp num comma-num" value="180">
+            <button type="button" class="step-btn" data-target="currPeakKw" data-step="5">＋</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ワンタップ加算チップ（リスト行自動追加へ一本化） -->
+      <div class="field" style="margin-top:10px;">
+        <span class="hint" data-i18n="hint_quick_chips">ワンタップ設備追加チップ（タップで下の明細リストに1行追加）：</span>
+        <div class="chips">
+          <button type="button" class="chip add-chip" data-name-key="chip_name_ev_normal" data-kw="6" data-i18n="chip_ev_normal">+6kW EV普通</button>
+          <button type="button" class="chip add-chip" data-name-key="chip_name_ev_fast" data-kw="50" data-i18n="chip_ev_fast">+50kW EV急速</button>
+          <button type="button" class="chip add-chip" data-name-key="chip_name_hvac" data-kw="10" data-i18n="chip_hvac">+10kW 業務用空調</button>
+          <button type="button" class="chip add-chip" data-name-key="chip_name_ai" data-kw="15" data-i18n="chip_ai">+15kW AIサーバー</button>
+          <button type="button" id="addCustomRowBtn" class="chip" data-i18n="chip_add_custom">＋ 任意設備行を追加</button>
+          <button type="button" id="clearEquipBtn" class="chip chip-clear" data-i18n="chip_clear">✕ リスト全消去</button>
+        </div>
+      </div>
+
+      <!-- 追加設備リスト（積み上げ明細） -->
+      <div class="equip-list-wrap">
+        <div class="equip-list-head">
+          <span class="equip-list-title" data-i18n="equip_list_title">📝 追加設備リスト（設備名・単体kW・台数）</span>
+        </div>
+        <div id="equipRows" class="equip-rows"></div>
+        <div id="equipTotalBar" class="equip-total-bar">
+          合計: 30.0 kW <span class="equip-eff-note">（× 同時稼働率 100% 適用後の実効負荷：30.0 kW）</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: デマンド削減・ROI試算 -->
+    <div class="step-block">
+      <div class="step-header">
+        <span class="step-badge">STEP 2</span>
+        <span class="step-title" data-i18n="step2_title">デマンド削減・ROI試算</span>
+        <span class="step-desc" data-i18n="step2_desc">電気代削減メリット・投資回収期間・補助金相殺をシミュレーションします。</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="unitRate" data-i18n="lbl_unit_rate">現在の基本料金単価 (通貨 / kW・月)</label>
+          <div class="input-row">
+            <button type="button" class="step-btn" data-target="unitRate" data-step="-100">−</button>
+            <input type="text" inputmode="decimal" id="unitRate" class="inp num comma-num" value="1,800">
+            <button type="button" class="step-btn" data-target="unitRate" data-step="100">＋</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cutKw" data-i18n="lbl_cut_kw">ピーク削減目標 / 制御量 (kW)</label>
+          <div class="input-row">
+            <button type="button" class="step-btn" data-target="cutKw" data-step="-5">−</button>
+            <input type="text" inputmode="decimal" id="cutKw" class="inp num comma-num" value="25">
+            <button type="button" class="step-btn" data-target="cutKw" data-step="5">＋</button>
+          </div>
+        </div>
+
+        <div class="field" style="grid-column:1/-1;">
+          <label for="capex" data-i18n="lbl_capex">対策設備・工事投資額</label>
+          <div class="input-row">
+            <button type="button" class="step-btn" data-target="capex" data-step="-100000">−</button>
+            <input type="text" inputmode="decimal" id="capex" class="inp num comma-num" value="1,500,000">
+            <button type="button" class="step-btn" data-target="capex" data-step="100000">＋</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 詳細・実務オプション（アコーディオン） -->
+      <button type="button" id="accordionToggle" class="accordion-btn" aria-expanded="false">
+        <span data-i18n="acc_title">⚙️ 詳細・実務オプション（安全上限80%・同時稼働率・目標力率・補助金・保守費）</span>
+        <span id="accordionIcon">▼</span>
+      </button>
+
+      <div id="accordionPanel" class="accordion-panel">
+        <div class="grid-2">
+          <div class="field">
+            <label for="safeLimitPct" data-i18n="lbl_safe_limit">変圧器の安全運用上限 (%)</label>
+            <div class="input-row">
+              <button type="button" class="step-btn" data-target="safeLimitPct" data-step="-5">−</button>
+              <input type="text" inputmode="decimal" id="safeLimitPct" class="inp num comma-num" value="80">
+              <button type="button" class="step-btn" data-target="safeLimitPct" data-step="5">＋</button>
+            </div>
+            <span class="hint" data-i18n="hint_safe_limit">実務上の推奨上限は80〜85%です。</span>
+          </div>
+
+          <div class="field">
+            <label for="demandFactor" data-i18n="lbl_demand_factor">追加設備の同時稼働率 / 需要率 (%)</label>
+            <div class="input-row">
+              <button type="button" class="step-btn" data-target="demandFactor" data-step="-5">−</button>
+              <input type="text" inputmode="decimal" id="demandFactor" class="inp num comma-num" value="100">
+              <button type="button" class="step-btn" data-target="demandFactor" data-step="5">＋</button>
+            </div>
+            <span class="hint" data-i18n="hint_demand_factor">輪番充電やピークシフト制御時は数値を下げて試算します。</span>
+          </div>
+
+          <div class="field" style="grid-column:1/-1;">
+            <label for="targetPf" data-i18n="lbl_target_pf">目標力率 (% / 未入力時は現在力率を適用)</label>
+            <div class="input-row">
+              <button type="button" class="step-btn" data-target="targetPf" data-step="-1">−</button>
+              <input type="text" inputmode="decimal" id="targetPf" class="inp num comma-num" value="" data-i18n-placeholder="ph_target_pf" placeholder="未入力（現在力率を使用）">
+              <button type="button" class="step-btn" data-target="targetPf" data-step="1">＋</button>
+            </div>
+            <span class="hint" data-i18n="hint_target_pf">※進相コンデンサ導入やEV充電器・AIサーバー等の高力率機器への更新を見込む場合は95〜98%を入力してください。</span>
+          </div>
+
+          <div class="field">
+            <label for="subsidy" data-i18n="lbl_subsidy">補助金・助成金見込額</label>
+            <div class="input-row">
+              <button type="button" class="step-btn" data-target="subsidy" data-step="-100000">−</button>
+              <input type="text" inputmode="decimal" id="subsidy" class="inp num comma-num" value="0">
+              <button type="button" class="step-btn" data-target="subsidy" data-step="100000">＋</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="avoidedCapex" data-i18n="lbl_avoided_capex">増設回避できた設備投資額</label>
+            <div class="input-row">
+              <button type="button" class="step-btn" data-target="avoidedCapex" data-step="-100000">−</button>
+              <input type="text" inputmode="decimal" id="avoidedCapex" class="inp num comma-num" value="0">
+              <button type="button" class="step-btn" data-target="avoidedCapex" data-step="100000">＋</button>
+            </div>
+          </div>
+
+          <div class="field" style="grid-column:1/-1;">
+            <label class="toggle-row">
+              <input type="checkbox" id="applyAvoidedCapex" checked>
+              <span data-i18n="lbl_apply_avoided">増設回避できた設備投資額を初期投資から相殺してROIを計算する</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="annualOpex" data-i18n="lbl_annual_opex">年間保守・運用費 (ランニングコスト)</label>
+            <div class="input-row">
+              <button type="button" class="step-btn" data-target="annualOpex" data-step="-10000">−</button>
+              <input type="text" inputmode="decimal" id="annualOpex" class="inp num comma-num" value="0">
+              <button type="button" class="step-btn" data-target="annualOpex" data-step="10000">＋</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="evalYears" data-i18n="lbl_eval_years">ROI評価対象年数 (年)</label>
+            <div class="input-row">
+              <button type="button" class="step-btn" data-target="evalYears" data-step="-1">−</button>
+              <input type="text" inputmode="decimal" id="evalYears" class="inp num comma-num" value="5">
+              <button type="button" class="step-btn" data-target="evalYears" data-step="1">＋</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結果・SVGグラフ・比較カード -->
+  <section class="card" aria-labelledby="resultHeading">
+    <div class="card-title">
+      <span id="resultHeading" data-i18n="sec_result">📊 リアルタイム判定＆投資回収ROI結果</span>
+    </div>
+
+    <div id="statusBox" class="status-box status-safe">
+      <span id="statusBadge" class="status-badge">SAFE / 安全範囲内</span>
+      <div class="meter-wrap">
+        <div id="meterFill" class="meter-fill" style="width:72%;background:var(--safe);"></div>
+      </div>
+      <div class="meter-labels">
+        <span id="loadPctLabel">負荷率: 72.0%</span>
+        <span id="safeLimitLabel">安全上限: 80% / 100%</span>
+      </div>
+      <div id="headroomText" class="status-sub">安全上限（80%）までの残り余裕：24.0 kVA（約 20.4 kW分）</div>
+      <!-- 力率改善・輪番制御 自動アドバイス（条件分岐ガード付き） -->
+      <div id="adviceBox" class="advice-box"></div>
+    </div>
+
+    <!-- 結果・グラフを見ながら動かせる軽量レンジスライダー -->
+    <div class="quick-sliders">
+      <div class="slider-row">
+        <div class="slider-head">
+          <span data-i18n="slider_demand_lbl">同時稼働率 / 需要率 (%)</span>
+          <span id="sliderDemandVal">100%</span>
+        </div>
+        <input type="range" id="sliderDemand" min="0" max="100" step="5" value="100">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head">
+          <span data-i18n="slider_cut_lbl">ピーク削減目標 / 制御量 (kW)</span>
+          <span id="sliderCutVal">25 kW</span>
+        </div>
+        <input type="range" id="sliderCut" min="0" max="200" step="5" value="25">
+      </div>
+    </div>
+
+    <!-- 投資回収キャッシュフロー インラインSVG棒グラフ -->
+    <div class="svg-chart-wrap">
+      <div class="svg-chart-title">
+        <span data-i18n="chart_title">📈 累計純利益キャッシュフロー（損益分岐点シミュレーション）</span>
+      </div>
+      <svg id="roiSvgChart" viewBox="0 0 420 175" role="img" aria-label="ROI Cashflow Chart"></svg>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_post_kw">対策後想定ピーク電力</div>
+        <div id="resPostKw" class="kpi-val">185.0 kW</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_post_kva">対策後想定皮相電力</div>
+        <div id="resPostKva" class="kpi-val">217.6 kVA</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_monthly_save">月間基本料金削減額</div>
+        <div id="resMonthlySave" class="kpi-val">¥45,000</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_annual_net">年間純削減メリット (保守費控除後)</div>
+        <div id="resAnnualNet" class="kpi-val">¥540,000</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_net_capex">実質初期投資額</div>
+        <div id="resNetCapex" class="kpi-val">¥1,500,000</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" data-i18n="kpi_payback">設備投資回収期間</div>
+        <div id="resPayback" class="kpi-val big">2年 9ヶ月</div>
+      </div>
+      <div class="kpi" style="grid-column:1/-1;">
+        <div class="kpi-label" data-i18n="kpi_cumulative">指定年数での累計純利益 / ROI</div>
+        <div id="resCumulative" class="kpi-val big">¥1,200,000 (ROI: +80.0%)</div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" id="copySingleBtn" class="btn-primary" data-i18n="btn_copy_single">📋 単体レポートをコピー</button>
+      <button type="button" id="saveCaseBtn" class="btn-secondary" data-i18n="btn_save_case">💾 この案を保存・比較</button>
+      <button type="button" id="printBtn" class="btn-secondary" data-i18n="btn_print">🖨️ A4印刷 / PDF保存</button>
+    </div>
+
+    <div class="practical-note" data-i18n="practical_note">
+      ※本計算は変圧器総容量（kVA/kW）ベースの概算です。実際の施工時は幹線ケーブルの許容電流・電圧降下・単相三線式の相バランスも必ずご確認ください（三相/単相・電圧により電流値は異なります）。
+    </div>
+
+    <div class="disclaimer-inline" data-i18n="disc_result">
+      ※免責事項：本試算結果・アドバイス・グラフの正確性について運営者は一切保証しません。実際の電気設備設計・契約変更・投資判断および利用に伴う損害やトラブルの責任はすべてユーザー自身に帰属します。
+    </div>
+
+    <!-- 保存済み比較リスト -->
+    <div style="margin-top:18px;">
+      <div class="card-title">
+        <span data-i18n="sec_saved">📁 保存済みパターン比較リスト</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="copyCompareBtn" class="btn-mini" data-i18n="btn_copy_compare">📊 比較表をコピー</button>
+          <button type="button" id="exportCsvBtn" class="btn-mini" data-i18n="btn_export_csv">📥 CSV出力</button>
+        </div>
+      </div>
+      <div id="savedList" class="saved-list"></div>
+    </div>
+  </section>
+</main>
+<!-- AdSense 広告枠（結果下・解説記事上・レスポンシブ） -->
+<div class="ad-slot" id="adSlotMid">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-8713063737815422"
+       data-ad-slot="8178029333"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<!-- SEO・実務解説＆FAQセクション -->
+<section class="seo-section" aria-labelledby="seoHeading">
+  <div class="seo-card">
+    <h2 id="seoHeading" data-i18n="seo_h2">契約電力 計算・変圧器 容量 計算・デマンド 削減 シミュレーション実務ガイド</h2>
+    <p data-i18n="seo_p1">工場・ビル・商業施設でEV充電器や大型空調、AIサーバーなどを新規導入する際、既存のキュービクルや変圧器（トランス）の容量（kVA）を超過しないか事前判定することが不可欠です。本ツールは、有効電力（kW）と力率（%）から皮相電力（kVA）を逆算し、安全運用上限（80%等）までの残余容量とキュービクル増設要否をブラウザ上で即座に判定します。</p>
+    <h3 data-i18n="seo_usage_q">このツールの詳しい使い方（2ステップ設計）</h3>
+    <p data-i18n="seo_usage_a">Step 1で変圧器容量（kVA）・現在力率（%）・現在ピーク電力（kW）を入力し、ワンタップ設備追加チップでEV充電器や空調を明細リストへ追加するだけで負荷率と残り余裕が即座に判定されます。Step 2では基本料金単価・ピーク削減目標・初期投資額を入力し、スライダーとSVG収支グラフで投資回収期間と損益分岐点を確認できます。</p>
+    <h3 data-i18n="seo_faq1_q">Q1. EV充電器やAIサーバーの電気代・デマンド削減ROIはどう試算しますか？</h3>
+    <p data-i18n="seo_faq1_a">追加予定設備の定格消費電力（kW）に同時稼働率（需要率%）を掛けた実効負荷から、EMSや蓄電池によるピーク削減目標（kW）を差し引いて基本料金の年間削減額を算出します。さらに補助金・増設回避メリット・年間保守費を加味した実質投資回収期間とROIを自動計算できます。</p>
+    <h3 data-i18n="seo_faq2_q">Q2. なぜ変圧器の安全運用上限を80%に設定するのですか？</h3>
+    <p data-i18n="seo_faq2_a">モーター起動時の突入電流や夏場の周囲温度上昇による過熱・焼損リスクを防ぐため、実務では定格容量（100%）ではなく80〜85%を実用上限の目安とすることが一般的です。</p>
+    <h3 data-i18n="seo_faq3_q">Q3. 入力したデータや比較リストは外部サーバーに送信されますか？</h3>
+    <p data-i18n="seo_faq3_a">いいえ。すべての計算処理と保存データはお使いのブラウザ内（localStorage）でのみ完結するため、社内の機密情報や受電設備データも安心して試算できます。</p>
+  </div>
+</section>
+
+<!-- フッター（プライバシーポリシー・利用規約・免責事項・連絡先） -->
+<footer class="footer">
+  <div style="margin-bottom:6px;">
+    <a href="./privacy.html" data-i18n="link_privacy">プライバシーポリシー (Privacy Policy)</a> |
+    <a href="#termsModal" id="openTermsLink" data-i18n="link_terms">利用規約・免責事項</a>
+  </div>
+  <div data-i18n="footer_contact">お問い合わせ / Contact: kasimayu@orion.ocn.ne.jp</div>
+  <div style="margin-top:4px;font-size:.72rem;" data-i18n="footer_disc">※本アプリは完全無料の業務補助ツールです。試算結果・アドバイス・グラフの正確性は保証されず、利用に伴う損害の責任はすべてユーザー自身に帰属します。</div>
+</footer>
+
+<!-- 利用規約・免責事項モーダル（フッターリンクから手動開閉のみ） -->
+<div id="termsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="modal-box">
+    <div id="termsTitle" class="modal-title" data-i18n="modal_terms_title">📜 利用規約・免責事項</div>
+    <div class="modal-body">
+      <p style="margin-bottom:8px;" data-i18n="modal_terms_p1">1. 本アプリは完全無料（アプリ内課金なし）で提供され、すべての計算データ・保存データはご利用端末のブラウザ内（localStorage）にのみ保存されます。</p>
+      <p style="margin-bottom:8px;" data-i18n="modal_terms_p2">2. 運営者は、本アプリが提供する試算結果・判定ステータス・アドバイス・グラフ等の正確性・安全性を一切保証せず、利用または利用不能から生じるいかなる損害についても一切の責任を負いません。</p>
+      <p data-i18n="modal_terms_p3">3. お問い合わせ窓口：kasimayu@orion.ocn.ne.jp</p>
+    </div>
+    <button type="button" id="closeTermsBtn" class="btn-secondary" style="width:100%;" data-i18n="btn_close">閉じる</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+const translations = {
+  "ja": {
+    doc_title: "契約電力 計算・変圧器 容量 計算＆デマンド 削減 シミュレーション v2 | Power Capacity & Peak Demand ROI Calc v2",
+    app_h1: "契約電力・変圧器容量＆デマンド削減ROI即断シミュレータ v2",
+    app_sub: "変圧器容量計算・キュービクル増設判定・EV充電器電気代試算（完全無料・ブラウザ完結）",
+    lang_auto: "🌐 AUTO (自動判定)",
+    btn_theme: "🌓 表示切替",
+    btn_share: "🔗 同僚に紹介",
+    sec_basic_input: "⚡ 入力シミュレーション条件",
+    btn_reset_default: "↺ 初期値にリセット",
+    step1_title: "変圧器と負荷のチェック",
+    step1_desc: "変圧器がパンクしないか確認するだけなら、このStep 1だけで即断できます。",
+    step2_title: "デマンド削減・ROI試算",
+    step2_desc: "電気代削減メリット・投資回収期間・補助金相殺をシミュレーションします。",
+    lbl_site_name: "拠点・設備メモ名",
+    ph_site_name: "例：本社ビルEV充電器3台導入案",
+    lbl_currency: "通貨記号（任意入力・選択）",
+    lbl_trans_kva: "現在の受電 / 変圧器容量 (kVA)",
+    lbl_curr_pf: "現在の平均力率 (%)",
+    lbl_curr_peak: "現在のピーク電力 / デマンド (kW)",
+    hint_quick_chips: "ワンタップ設備追加チップ（タップで下の明細リストに1行追加）：",
+    chip_ev_normal: "+6kW EV普通",
+    chip_ev_fast: "+50kW EV急速",
+    chip_hvac: "+10kW 業務用空調",
+    chip_ai: "+15kW AIサーバー",
+    chip_add_custom: "＋ 任意設備行を追加",
+    chip_clear: "✕ リスト全消去",
+    chip_name_ev_normal: "EV普通充電器",
+    chip_name_ev_fast: "EV急速充電器",
+    chip_name_hvac: "業務用空調",
+    chip_name_ai: "AIサーバー",
+    chip_name_custom: "追加設備",
+    equip_list_title: "📝 追加設備リスト（設備名・単体kW・台数）",
+    equip_ph_name: "設備名",
+    equip_ph_kw: "kW",
+    equip_ph_qty: "台数",
+    equip_empty: "追加設備はありません（上のチップまたは「＋ 任意設備行を追加」から入力できます）。",
+    equip_total_fmt: "合計: {total} kW",
+    equip_eff_fmt: "（× 同時稼働率 {df}% 適用後の実効負荷：{eff} kW）",
+    lbl_unit_rate: "現在の基本料金単価 (通貨 / kW・月)",
+    lbl_cut_kw: "ピーク削減目標 / 制御量 (kW)",
+    lbl_capex: "対策設備・工事投資額",
+    acc_title: "⚙️ 詳細・実務オプション（安全上限80%・同時稼働率・目標力率・補助金・保守費）",
+    lbl_safe_limit: "変圧器の安全運用上限 (%)",
+    hint_safe_limit: "実務上の推奨上限は80〜85%です。",
+    lbl_demand_factor: "追加設備の同時稼働率 / 需要率 (%)",
+    hint_demand_factor: "輪番充電やピークシフト制御時は数値を下げて試算します。",
+    lbl_target_pf: "目標力率 (% / 未入力時は現在力率を適用)",
+    ph_target_pf: "未入力（現在力率を使用）",
+    hint_target_pf: "※進相コンデンサ導入やEV充電器・AIサーバー等の高力率機器への更新を見込む場合は95〜98%を入力してください。",
+    lbl_subsidy: "補助金・助成金見込額",
+    lbl_avoided_capex: "増設回避できた設備投資額",
+    lbl_apply_avoided: "増設回避できた設備投資額を初期投資から相殺してROIを計算する",
+    lbl_annual_opex: "年間保守・運用費 (ランニングコスト)",
+    lbl_eval_years: "ROI評価対象年数 (年)",
+    sec_result: "📊 リアルタイム判定＆投資回収ROI結果",
+    slider_demand_lbl: "同時稼働率 / 需要率 (%)",
+    slider_cut_lbl: "ピーク削減目標 / 制御量 (kW)",
+    chart_title: "📈 累計純利益キャッシュフロー（損益分岐点シミュレーション）",
+    chart_year_prefix: "Y",
+    kpi_post_kw: "対策後想定ピーク電力",
+    kpi_post_kva: "対策後想定皮相電力",
+    kpi_monthly_save: "月間基本料金削減額",
+    kpi_annual_net: "年間純削減メリット (保守費控除後)",
+    kpi_net_capex: "実質初期投資額",
+    kpi_payback: "設備投資回収期間",
+    kpi_cumulative: "指定年数での累計純利益 / ROI",
+    btn_copy_single: "📋 単体レポートをコピー",
+    btn_save_case: "💾 この案を保存・比較",
+    btn_print: "🖨️ A4印刷 / PDF保存",
+    practical_note: "※本計算は変圧器総容量（kVA/kW）ベースの概算です。実際の施工時は幹線ケーブルの許容電流・電圧降下・単相三線式の相バランスも必ずご確認ください（三相/単相・電圧により電流値は異なります）。",
+    disc_result: "※免責事項：本試算結果・アドバイス・グラフの正確性について運営者は一切保証しません。実際の電気設備設計・契約変更・投資判断および利用に伴う損害やトラブルの責任はすべてユーザー自身に帰属します。",
+    sec_saved: "📁 保存済みパターン比較リスト",
+    btn_copy_compare: "📊 比較表をコピー",
+    btn_export_csv: "📥 CSV出力",
+    seo_h2: "契約電力 計算・変圧器 容量 計算・デマンド 削減 シミュレーション実務ガイド",
+    seo_p1: "工場・ビル・商業施設でEV充電器や大型空調、AIサーバーなどを新規導入する際、既存のキュービクルや変圧器（トランス）の容量（kVA）を超過しないか事前判定することが不可欠です。本ツールは、有効電力（kW）と力率（%）から皮相電力（kVA）を逆算し、安全運用上限（80%等）までの残余容量とキュービクル増設要否をブラウザ上で即座に判定します。",
+    seo_usage_q: "このツールの詳しい使い方（2ステップ設計）",
+    seo_usage_a: "Step 1で変圧器容量（kVA）・現在力率（%）・現在ピーク電力（kW）を入力し、ワンタップ設備追加チップでEV充電器や空調を明細リストへ追加するだけで負荷率と残り余裕が即座に判定されます。Step 2では基本料金単価・ピーク削減目標・初期投資額を入力し、スライダーとSVG収支グラフで投資回収期間と損益分岐点を確認できます。",
+    seo_faq1_q: "Q1. EV充電器やAIサーバーの電気代・デマンド削減ROIはどう試算しますか？",
+    seo_faq1_a: "追加予定設備の定格消費電力（kW）に同時稼働率（需要率%）を掛けた実効負荷から、EMSや蓄電池によるピーク削減目標（kW）を差し引いて基本料金の年間削減額を算出します。さらに補助金・増設回避メリット・年間保守費を加味した実質投資回収期間とROIを自動計算できます。",
+    seo_faq2_q: "Q2. なぜ変圧器の安全運用上限を80%に設定するのですか？",
+    seo_faq2_a: "モーター起動時の突入電流や夏場の周囲温度上昇による過熱・焼損リスクを防ぐため、実務では定格容量（100%）ではなく80〜85%を実用上限の目安とすることが一般的です。",
+    seo_faq3_q: "Q3. 入力したデータや比較リストは外部サーバーに送信されますか？",
+    seo_faq3_a: "いいえ。すべての計算処理と保存データはお使いのブラウザ内（localStorage）でのみ完結するため、社内の機密情報や受電設備データも安心して試算できます。",
+    link_privacy: "プライバシーポリシー (Privacy Policy)",
+    link_terms: "利用規約・免責事項",
+    footer_contact: "お問い合わせ / Contact: kasimayu@orion.ocn.ne.jp",
+    footer_disc: "※本アプリは完全無料の業務補助ツールです。試算結果・アドバイス・グラフの正確性は保証されず、利用に伴う損害の責任はすべてユーザー自身に帰属します。",
+    modal_terms_title: "📜 利用規約・免責事項",
+    modal_terms_p1: "1. 本アプリは完全無料（アプリ内課金なし）で提供され、すべての計算データ・保存データはご利用端末のブラウザ内（localStorage）にのみ保存されます。",
+    modal_terms_p2: "2. 運営者は、本アプリが提供する試算結果・判定ステータス・アドバイス・グラフ等の正確性・安全性を一切保証せず、利用または利用不能から生じるいかなる損害についても一切の責任を負いません。",
+    modal_terms_p3: "3. お問い合わせ窓口：kasimayu@orion.ocn.ne.jp",
+    btn_close: "閉じる",
+    st_safe: "SAFE / 安全範囲内",
+    st_caution: "CAUTION / 安全上限超過（注意）",
+    st_danger: "DANGER / 容量超過・増設要",
+    st_short_safe: "SAFE",
+    st_short_caution: "CAUTION",
+    st_short_danger: "DANGER",
+    mini_bar_ok: "負荷率 {pct}%（{st}）｜残り余裕 {kva} kVA",
+    mini_bar_over: "負荷率 {pct}%（{st}）｜上限超過 +{kva} kVA",
+    lbl_load_pct: "負荷率",
+    lbl_safe_cap: "安全上限",
+    headroom_ok: "安全上限（{limit}%）までの残り余裕：{kva} kVA（約 {kw} kW分）",
+    headroom_over: "安全上限超過分：+{kva} kVA（あと {kw} kWのピークカットが必要）",
+    adv_pf: "💡 力率を{pf}%へ改善すると皮相電力が約{kva} kVA低減します。",
+    adv_df: "🔄 同時稼働率を{df}%以下に抑える（輪番制御等）と安全上限内に収まります。",
+    payback_instant: "即時回収 (0ヶ月)",
+    payback_never: "回収不可 (算出対象外)",
+    payback_fmt: "{y}年 {m}ヶ月",
+    payback_months_only: "{m}ヶ月",
+    cum_fmt: "{yr}年累計: {net} (ROI: {roi}%)",
+    no_saved: "保存されたパターンはまだありません。「この案を保存・比較」で複数案を並べられます。",
+    btn_load: "読込",
+    btn_del: "削除",
+    default_case_name: "試算パターン",
+    toast_copied: "クリップボードにコピーしました",
+    toast_saved: "比較リストに保存しました",
+    toast_loaded: "保存データを読み込みました",
+    toast_reset: "初期値にリセットしました",
+    toast_csv: "CSVファイルをダウンロードしました",
+    toast_shared: "紹介文とURLをコピーしました",
+    share_text: "変圧器容量の余裕判定とデマンド削減ROIを即計算できる無料実務電卓「契約電力・変圧器容量＆デマンド削減ROI即断シミュレータ v2」",
+    rep_title: "【電力容量・デマンド削減ROI 試算レポート】",
+    rep_site: "案件名",
+    rep_trans: "変圧器容量",
+    rep_post: "対策後負荷",
+    rep_save: "年間純削減メリット",
+    rep_capex: "実質初期投資額",
+    rep_payback: "投資回収期間",
+    rep_roi: "累計純利益 / ROI",
+    rep_url: "ツールURL"
+  },
+  "en": {
+    doc_title: "Transformer Capacity Calculator & Peak Demand Reduction ROI v2 | Power Factor kVA Simulator",
+    app_h1: "Power Capacity & Peak Demand ROI Calc v2",
+    app_sub: "Transformer Capacity Calculator, Electrical Load Simulator & EV Charger Load Calculation (Free)",
+    lang_auto: "🌐 AUTO (Detect)",
+    btn_theme: "🌓 Theme",
+    btn_share: "🔗 Share App",
+    sec_basic_input: "⚡ Simulation Inputs",
+    btn_reset_default: "↺ Reset Defaults",
+    step1_title: "Transformer & Load Check",
+    step1_desc: "Use Step 1 alone to quickly verify whether your transformer stays within safe limits.",
+    step2_title: "Peak Demand Reduction & ROI",
+    step2_desc: "Simulate demand charge savings, payback period, and subsidy offsets.",
+    lbl_site_name: "Site / Project Memo",
+    ph_site_name: "e.g., HQ EV Charger x3 Plan",
+    lbl_currency: "Currency Symbol",
+    lbl_trans_kva: "Current Transformer Capacity (kVA)",
+    lbl_curr_pf: "Current Power Factor (%)",
+    lbl_curr_peak: "Current Peak Demand (kW)",
+    hint_quick_chips: "One-Tap Equipment Chips (adds a row to the list below):",
+    chip_ev_normal: "+6kW EV Level 2",
+    chip_ev_fast: "+50kW EV Fast",
+    chip_hvac: "+10kW Commercial HVAC",
+    chip_ai: "+15kW AI Server",
+    chip_add_custom: "+ Add Custom Row",
+    chip_clear: "✕ Clear All Rows",
+    chip_name_ev_normal: "EV Level 2 Charger",
+    chip_name_ev_fast: "EV Fast Charger",
+    chip_name_hvac: "Commercial HVAC",
+    chip_name_ai: "AI Server Rack",
+    chip_name_custom: "Added Equipment",
+    equip_list_title: "📝 Added Equipment List (Name, Unit kW, Qty)",
+    equip_ph_name: "Equipment name",
+    equip_ph_kw: "kW",
+    equip_ph_qty: "Qty",
+    equip_empty: "No added equipment yet. Tap a chip above or '+ Add Custom Row'.",
+    equip_total_fmt: "Total: {total} kW",
+    equip_eff_fmt: "(Effective load at {df}% demand factor: {eff} kW)",
+    lbl_unit_rate: "Demand Charge Rate (Currency / kW·mo)",
+    lbl_cut_kw: "Target Peak Shaving / Reduction (kW)",
+    lbl_capex: "Equipment & Installation CAPEX",
+    acc_title: "⚙️ Advanced Options (Safe Limit 80%, Demand Factor, Target PF, Subsidy, OPEX)",
+    lbl_safe_limit: "Transformer Safe Operating Limit (%)",
+    hint_safe_limit: "Recommended practical limit is 80–85%.",
+    lbl_demand_factor: "Simultaneous Demand Factor (%)",
+    hint_demand_factor: "Lower this % for sequential charging or peak-shift operation.",
+    lbl_target_pf: "Target Power Factor (% / Blank = Current PF)",
+    ph_target_pf: "Blank (Uses Current PF)",
+    hint_target_pf: "*Enter 95–98% if installing capacitor banks or high-PF EV chargers / AI servers.",
+    lbl_subsidy: "Expected Subsidy / Grant",
+    lbl_avoided_capex: "Avoided Transformer Upgrade Cost",
+    lbl_apply_avoided: "Offset avoided upgrade cost against initial CAPEX in ROI",
+    lbl_annual_opex: "Annual Maintenance / OPEX",
+    lbl_eval_years: "ROI Evaluation Period (Years)",
+    sec_result: "📊 Real-Time Capacity Check & ROI Results",
+    slider_demand_lbl: "Simultaneous Demand Factor (%)",
+    slider_cut_lbl: "Target Peak Shaving (kW)",
+    chart_title: "📈 Cumulative Net Cashflow (Break-Even Simulation)",
+    chart_year_prefix: "Y",
+    kpi_post_kw: "Post-Measure Peak Demand",
+    kpi_post_kva: "Post-Measure Apparent Power",
+    kpi_monthly_save: "Monthly Demand Charge Savings",
+    kpi_annual_net: "Annual Net Savings (After OPEX)",
+    kpi_net_capex: "Net Initial CAPEX",
+    kpi_payback: "Payback Period",
+    kpi_cumulative: "Cumulative Net Profit / ROI",
+    btn_copy_single: "📋 Copy Single Report",
+    btn_save_case: "💾 Save & Compare",
+    btn_print: "🖨️ Print A4 / PDF",
+    practical_note: "*Estimate based on total transformer capacity (kVA/kW). For actual installation, always verify feeder cable ampacity, voltage drop, and phase balance.",
+    disc_result: "*Disclaimer: Accuracy of results, advice, and charts is not guaranteed. All engineering decisions and liabilities rest solely with the user.",
+    sec_saved: "📁 Saved Scenarios Comparison",
+    btn_copy_compare: "📊 Copy Comparison",
+    btn_export_csv: "📥 Export CSV",
+    seo_h2: "Transformer Capacity Calculator & Peak Demand Reduction ROI Guide",
+    seo_p1: "Before installing EV chargers, commercial HVAC, or AI server racks, verifying existing transformer capacity (kVA) is critical. This power factor kVA calculator and electrical load simulator instantly computes remaining headroom up to your safe operating limit (e.g., 80%).",
+    seo_usage_q: "How to Use This Tool (2-Step Workflow)",
+    seo_usage_a: "In Step 1, enter transformer capacity (kVA), power factor (%), and current peak demand (kW), then tap equipment chips to add rows. In Step 2, enter demand charge rate, peak shaving target, and CAPEX to view ROI and break-even cashflow.",
+    seo_faq1_q: "Q1. How is EV charger load calculation and peak demand ROI estimated?",
+    seo_faq1_a: "Effective added load (kW × demand factor %) minus target peak shaving (kW) determines annual demand savings, combined with net CAPEX and annual OPEX.",
+    seo_faq2_q: "Q2. Why set the transformer safe operating limit to 80%?",
+    seo_faq2_a: "To prevent overheating and tripping from motor inrush currents and high ambient summer temperatures, engineers typically cap continuous loading at 80–85% of rated kVA.",
+    seo_faq3_q: "Q3. Is my input data sent to any external server?",
+    seo_faq3_a: "No. All calculations and saved scenarios stay locally inside your browser (localStorage).",
+    link_privacy: "Privacy Policy",
+    link_terms: "Terms & Disclaimer",
+    footer_contact: "Contact: kasimayu@orion.ocn.ne.jp",
+    footer_disc: "*Free utility calculator. Results are estimates without warranty; all risks belong to the user.",
+    modal_terms_title: "📜 Terms of Use & Disclaimer",
+    modal_terms_p1: "1. This app is 100% free with no in-app purchases. All data is stored locally on your device (localStorage).",
+    modal_terms_p2: "2. The operator disclaims all liability for damages arising from the use of simulated figures, advice, or charts.",
+    modal_terms_p3: "3. Support Contact: kasimayu@orion.ocn.ne.jp",
+    btn_close: "Close",
+    st_safe: "SAFE / Within Safe Limit",
+    st_caution: "CAUTION / Exceeds Safe Limit",
+    st_danger: "DANGER / Overload - Upgrade Needed",
+    st_short_safe: "SAFE",
+    st_short_caution: "CAUTION",
+    st_short_danger: "DANGER",
+    mini_bar_ok: "Load {pct}% ({st}) | Margin {kva} kVA",
+    mini_bar_over: "Load {pct}% ({st}) | Over +{kva} kVA",
+    lbl_load_pct: "Load Factor",
+    lbl_safe_cap: "Safe Limit",
+    headroom_ok: "Remaining Headroom to {limit}% Limit: {kva} kVA (~{kw} kW)",
+    headroom_over: "Over Safe Limit by: +{kva} kVA (Need {kw} kW peak cut)",
+    adv_pf: "💡 Improving power factor to {pf}% reduces apparent power by approx. {kva} kVA.",
+    adv_df: "🔄 Keeping demand factor at or below {df}% brings load within the safe limit.",
+    payback_instant: "Immediate (0 mos)",
+    payback_never: "No Payback (N/A)",
+    payback_fmt: "{y} yrs {m} mos",
+    payback_months_only: "{m} mos",
+    cum_fmt: "{yr}-Yr Net: {net} (ROI: {roi}%)",
+    no_saved: "No saved scenarios yet. Tap 'Save & Compare' to benchmark options.",
+    btn_load: "Load",
+    btn_del: "Delete",
+    default_case_name: "Scenario",
+    toast_copied: "Copied to clipboard",
+    toast_saved: "Saved to comparison list",
+    toast_loaded: "Loaded scenario",
+    toast_reset: "Reset to defaults",
+    toast_csv: "CSV file downloaded",
+    toast_shared: "Share text & URL copied",
+    share_text: "Free Transformer Capacity & Peak Demand Reduction ROI Calculator v2:",
+    rep_title: "[Power Capacity & Peak Demand ROI Report]",
+    rep_site: "Project",
+    rep_trans: "Transformer",
+    rep_post: "Post-Measure Load",
+    rep_save: "Annual Net Savings",
+    rep_capex: "Net CAPEX",
+    rep_payback: "Payback Period",
+    rep_roi: "Cumulative Profit / ROI",
+    rep_url: "Tool URL"
+  },
+  "zh": {
+    doc_title: "变压器容量计算与需量削减ROI模拟器 v2 | Power Capacity & Peak Demand ROI Calc v2",
+    app_h1: "契约电力·变压器容量及需量削减ROI模拟器 v2",
+    app_sub: "变压器容量计算、配电增容判定、EV充电桩电费测算（免费·浏览器端完成）",
+    lang_auto: "🌐 AUTO (自动检测)",
+    btn_theme: "🌓 切换显示",
+    btn_share: "🔗 推荐给同事",
+    sec_basic_input: "⚡ 模拟输入条件",
+    btn_reset_default: "↺ 恢复默认值",
+    step1_title: "变压器与负荷核查",
+    step1_desc: "只需确认变压器是否过载时，仅操作 Step 1 即可快速判定。",
+    step2_title: "需量削减与ROI测算",
+    step2_desc: "模拟电费节省收益、投资回收期及补贴抵扣。",
+    lbl_site_name: "项目 / 设备备注名称",
+    ph_site_name: "例：总部大楼新增3台EV充电桩方案",
+    lbl_currency: "货币符号",
+    lbl_trans_kva: "当前受电 / 变压器容量 (kVA)",
+    lbl_curr_pf: "当前平均功率因数 (%)",
+    lbl_curr_peak: "当前最大需量 / 峰值功率 (kW)",
+    hint_quick_chips: "一键添加设备（点击后自动加入下方明细列表）：",
+    chip_ev_normal: "+6kW 交流充电桩",
+    chip_ev_fast: "+50kW 直流快充",
+    chip_hvac: "+10kW 商用空调",
+    chip_ai: "+15kW AI服务器",
+    chip_add_custom: "＋ 添加自定义行",
+    chip_clear: "✕ 清空列表",
+    chip_name_ev_normal: "EV交流充电桩",
+    chip_name_ev_fast: "EV直流快充",
+    chip_name_hvac: "商用空调",
+    chip_name_ai: "AI服务器",
+    chip_name_custom: "新增设备",
+    equip_list_title: "📝 新增设备清单（名称·单台kW·数量）",
+    equip_ph_name: "设备名称",
+    equip_ph_kw: "kW",
+    equip_ph_qty: "数量",
+    equip_empty: "暂无新增设备（点击上方芯片或“＋ 添加自定义行”）。",
+    equip_total_fmt: "合计: {total} kW",
+    equip_eff_fmt: "（× 同时率 {df}% 后实际负荷：{eff} kW）",
+    lbl_unit_rate: "当前基本电费单价 (货币 / kW·月)",
+    lbl_cut_kw: "峰值削减目标 / 需量控制 (kW)",
+    lbl_capex: "改造设备及施工投资额",
+    acc_title: "⚙️ 高级实务选项（安全上限80%·同时率·目标功率因数·补贴·运维费）",
+    lbl_safe_limit: "变压器安全运行上限 (%)",
+    hint_safe_limit: "工程实务建议上限为80%〜85%。",
+    lbl_demand_factor: "新增设备同时运行率 / 需用系数 (%)",
+    hint_demand_factor: "轮流充电或削峰调度时可调低此比例。",
+    lbl_target_pf: "目标功率因数 (% / 留空则沿用当前值)",
+    ph_target_pf: "留空（使用当前功率因数）",
+    hint_target_pf: "※如加装电容补偿柜或高功率因数设备，可输入95〜98%。",
+    lbl_subsidy: "预计补贴 / 补助金额",
+    lbl_avoided_capex: "避免增容节省的设备投资额",
+    lbl_apply_avoided: "计算ROI时从初期投资中抵扣避免增容费用",
+    lbl_annual_opex: "年均维护运营费用",
+    lbl_eval_years: "ROI评估年限 (年)",
+    sec_result: "📊 实时容量判定与投资回报ROI结果",
+    slider_demand_lbl: "同时运行率 / 需用系数 (%)",
+    slider_cut_lbl: "峰值削减目标 / 控制量 (kW)",
+    chart_title: "📈 累计净利润现金流（盈亏平衡点模拟）",
+    chart_year_prefix: "Y",
+    kpi_post_kw: "改造后预计峰值功率",
+    kpi_post_kva: "改造后预计视在功率",
+    kpi_monthly_save: "月度基本电费节省额",
+    kpi_annual_net: "年度净节省收益 (扣除运维费)",
+    kpi_net_capex: "实际初期净投资额",
+    kpi_payback: "投资回收期",
+    kpi_cumulative: "指定年限累计净利润 / ROI",
+    btn_copy_single: "📋 复制单项报告",
+    btn_save_case: "💾 保存并对比",
+    btn_print: "🖨️ A4打印 / PDF保存",
+    practical_note: "※本计算基于变压器总容量（kVA/kW）估算。实际施工时请务必核查干线电缆载流量、压降及三相平衡。",
+    disc_result: "※免责声明：不保证测算结果、建议及图表的准确性，实际工程设计及投资决策责任均由用户自行承担。",
+    sec_saved: "📁 已保存方案对比列表",
+    btn_copy_compare: "📊 复制对比表",
+    btn_export_csv: "📥 导出CSV",
+    seo_h2: "变压器容量计算与需量削减ROI实务指南",
+    seo_p1: "在工厂、商业楼宇新增EV充电桩、大型空调或AI服务器前，准确核算现有变压器容量（kVA）至关重要。",
+    seo_usage_q: "工具使用方法（2步流程）",
+    seo_usage_a: "Step 1 输入变压器容量与功率因数并添加设备；Step 2 输入电费单价与投资额，通过滑块和图表查看回收期。",
+    seo_faq1_q: "Q1. 如何估算EV充电桩及需量削减的ROI？",
+    seo_faq1_a: "通过新增设备有效负荷与削峰目标（kW）计算年度基本电费节省额，并结合补贴、避免增容收益及年运维费得出实际回收期。",
+    seo_faq2_q: "Q2. 为何将变压器安全运行上限设为80%？",
+    seo_faq2_a: "为应对电机启动冲击电流及夏季高温散热风险，工程上通常将80%〜85%作为安全运行上限。",
+    seo_faq3_q: "Q3. 数据会发送到外部服务器吗？",
+    seo_faq3_a: "不会。所有计算和数据均保存在本地浏览器（localStorage）中。",
+    link_privacy: "隐私政策 (Privacy Policy)",
+    link_terms: "使用条款与免责声明",
+    footer_contact: "联系邮箱 / Contact: kasimayu@orion.ocn.ne.jp",
+    footer_disc: "※本应用为免费辅助计算工具，不保证结果准确性，使用风险由用户自行承担。",
+    modal_terms_title: "📜 使用条款与免责声明",
+    modal_terms_p1: "1. 本应用完全免费，所有数据仅保存在本地浏览器（localStorage）中。",
+    modal_terms_p2: "2. 运营方不对因使用本测算结果产生的任何损失承担责任。",
+    modal_terms_p3: "3. 联系邮箱：kasimayu@orion.ocn.ne.jp",
+    btn_close: "关闭",
+    st_safe: "SAFE / 安全范围内",
+    st_caution: "CAUTION / 超出安全上限（注意）",
+    st_danger: "DANGER / 容量超载·需增容",
+    st_short_safe: "SAFE",
+    st_short_caution: "CAUTION",
+    st_short_danger: "DANGER",
+    mini_bar_ok: "负载率 {pct}%（{st}）｜剩余 {kva} kVA",
+    mini_bar_over: "负载率 {pct}%（{st}）｜超限 +{kva} kVA",
+    lbl_load_pct: "负载率",
+    lbl_safe_cap: "安全上限",
+    headroom_ok: "距安全上限（{limit}%）剩余余量：{kva} kVA（约 {kw} kW）",
+    headroom_over: "超出安全上限：+{kva} kVA（还需削峰 {kw} kW）",
+    adv_pf: "💡 若将功率因数提升至 {pf}%，视在功率可减少约 {kva} kVA。",
+    adv_df: "🔄 将同时率控制在 {df}% 以下（如轮流充电）即可保持在安全上限内。",
+    payback_instant: "即时回本 (0个月)",
+    payback_never: "无法回收 (不适用)",
+    payback_fmt: "{y}年 {m}个月",
+    payback_months_only: "{m}个月",
+    cum_fmt: "{yr}年累计: {net} (ROI: {roi}%)",
+    no_saved: "暂无保存方案，点击“保存并对比”可进行多方案比较。",
+    btn_load: "加载",
+    btn_del: "删除",
+    default_case_name: "测算方案",
+    toast_copied: "已复制到剪贴板",
+    toast_saved: "已保存到对比列表",
+    toast_loaded: "已加载保存的方案",
+    toast_reset: "已恢复默认值",
+    toast_csv: "CSV文件已下载",
+    toast_shared: "已复制推荐语和链接",
+    share_text: "免费变压器容量与需量削减ROI计算器 v2：",
+    rep_title: "【电力容量与需量削减ROI测算报告】",
+    rep_site: "项目名称",
+    rep_trans: "变压器容量",
+    rep_post: "改造后负荷",
+    rep_save: "年度净节省收益",
+    rep_capex: "实际初期投资",
+    rep_payback: "投资回收期",
+    rep_roi: "累计净利润 / ROI",
+    rep_url: "工具链接"
+  },
+  "ko": {
+    doc_title: "변압기 용량 계산 및 피크전력 절감 ROI 시뮬레이터 v2 | Power Capacity & Peak Demand ROI Calc v2",
+    app_h1: "계약전력·변압기 용량 및 피크절감 ROI 계산기 v2",
+    app_sub: "변압기 용량 계산, 수전설비 증설 판정, EV 충전기 전기요금 시뮬레이션 (무료)",
+    lang_auto: "🌐 AUTO (자동 감지)",
+    btn_theme: "🌓 화면 모드",
+    btn_share: "🔗 동료에게 공유",
+    sec_basic_input: "⚡ 시뮬레이션 입력 조건",
+    btn_reset_default: "↺ 초기값 재설정",
+    step1_title: "변압기 및 부하 체크",
+    step1_desc: "변압기 과부하 여부만 빠르게 확인하려면 Step 1만 입력하세요.",
+    step2_title: "피크 절감 및 ROI 시산",
+    step2_desc: "전기요금 절감액, 투자 회수기간, 보조금 차감을 시뮬레이션합니다.",
+    lbl_site_name: "현장 / 설비 메모명",
+    ph_site_name: "예: 본사 EV 충전기 3기 도입안",
+    lbl_currency: "통화 기호",
+    lbl_trans_kva: "현재 수전 / 변압기 용량 (kVA)",
+    lbl_curr_pf: "현재 평균 역률 (%)",
+    lbl_curr_peak: "현재 피크전력 / 최대수요 (kW)",
+    hint_quick_chips: "원탭 설비 추가 칩 (탭하면 아래 목록에 1행 추가):",
+    chip_ev_normal: "+6kW EV 완속",
+    chip_ev_fast: "+50kW EV 급속",
+    chip_hvac: "+10kW 상업용 공조",
+    chip_ai: "+15kW AI 서버",
+    chip_add_custom: "＋ 임의 설비행 추가",
+    chip_clear: "✕ 목록 전체 삭제",
+    chip_name_ev_normal: "EV 완속 충전기",
+    chip_name_ev_fast: "EV 급속 충전기",
+    chip_name_hvac: "상업용 공조기",
+    chip_name_ai: "AI 서버",
+    chip_name_custom: "추가 설비",
+    equip_list_title: "📝 추가 설비 목록 (설비명·단위kW·수량)",
+    equip_ph_name: "설비명",
+    equip_ph_kw: "kW",
+    equip_ph_qty: "수량",
+    equip_empty: "추가된 설비가 없습니다. 위 칩을 누르거나 임의 행을 추가하세요.",
+    equip_total_fmt: "합계: {total} kW",
+    equip_eff_fmt: "(× 동시가동률 {df}% 적용 실효부하: {eff} kW)",
+    lbl_unit_rate: "현재 기본요금 단가 (통화 / kW·월)",
+    lbl_cut_kw: "피크 절감 목표 / 제어량 (kW)",
+    lbl_capex: "대책 설비 및 공사 투자비",
+    acc_title: "⚙️ 상세 실무 옵션 (안전상한 80%·수용률·목표역률·보조금·유지비)",
+    lbl_safe_limit: "변압기 안전 운전 상한 (%)",
+    hint_safe_limit: "실무 권장 안전 상한은 80~85%입니다.",
+    lbl_demand_factor: "추가 설비 동시가동률 / 수용률 (%)",
+    hint_demand_factor: "순차 충전 또는 피크 시프트 제어 시 비율을 낮춰 계산하세요.",
+    lbl_target_pf: "목표 역률 (% / 미입력 시 현재 역률 적용)",
+    ph_target_pf: "미입력 (현재 역률 사용)",
+    hint_target_pf: "※진상 콘덴서 설치나 고역률 EV 충전기·AI 서버 도입 시 95~98%를 입력하세요.",
+    lbl_subsidy: "보조금 / 지원금 예상액",
+    lbl_avoided_capex: "증설 회피로 절감된 설비 투자액",
+    lbl_apply_avoided: "ROI 계산 시 초기 투자비에서 증설 회피 비용 차감",
+    lbl_annual_opex: "연간 유지보수 / 운영비",
+    lbl_eval_years: "ROI 평가 대상 연수 (년)",
+    sec_result: "📊 실시간 용량 판정 및 투자회수 ROI 결과",
+    slider_demand_lbl: "동시가동률 / 수용률 (%)",
+    slider_cut_lbl: "피크 절감 목표 / 제어량 (kW)",
+    chart_title: "📈 누적 순이익 현금흐름 (손익분기점 시뮬레이션)",
+    chart_year_prefix: "Y",
+    kpi_post_kw: "대책 후 예상 피크전력",
+    kpi_post_kva: "대책 후 예상 피상전력",
+    kpi_monthly_save: "월간 기본요금 절감액",
+    kpi_annual_net: "연간 순절감 효과 (유지비 차감 후)",
+    kpi_net_capex: "실질 초기 투자액",
+    kpi_payback: "설비 투자 회수기간",
+    kpi_cumulative: "지정 연수 누적 순이익 / ROI",
+    btn_copy_single: "📋 단일 리포트 복사",
+    btn_save_case: "💾 이 안 저장·비교",
+    btn_print: "🖨️ A4 인쇄 / PDF 저장",
+    practical_note: "※본 계산은 변압기 총용량(kVA/kW) 기준 개산치입니다. 실제 시공 시 간선 케이블 허용전류, 전압강하, 상 균형을 반드시 확인하세요.",
+    disc_result: "※면책조항: 계산 결과·조언·그래프의 정확성은 보증되지 않으며, 모든 설계 및 투자 판단의 책임은 사용자에게 있습니다.",
+    sec_saved: "📁 저장된 시나리오 비교 목록",
+    btn_copy_compare: "📊 비교표 복사",
+    btn_export_csv: "📥 CSV 내보내기",
+    seo_h2: "변압기 용량 계산 및 피크전력 절감 ROI 실무 가이드",
+    seo_p1: "공장이나 빌딩에 EV 충전기, 대형 공조기, AI 서버를 추가할 때 기존 변압기 용량(kVA) 초과 여부를 사전에 검토해야 합니다.",
+    seo_usage_q: "도구 사용법 (2단계 구성)",
+    seo_usage_a: "Step 1에서 변압기 용량과 설비를 입력하고, Step 2에서 단가와 투자비를 입력해 슬라이더와 그래프로 회수기간을 확인하세요.",
+    seo_faq1_q: "Q1. EV 충전기 및 피크 절감 ROI는 어떻게 산출하나요?",
+    seo_faq1_a: "추가 설비 실효 부하와 피크 절감 목표(kW)를 바탕으로 연간 기본요금 절감액을 구하고 보조금과 유지비를 반영합니다.",
+    seo_faq2_q: "Q2. 변압기 안전 운전 상한을 80%로 설정하는 이유는 무엇인가요?",
+    seo_faq2_a: "모터 기동 시 돌입전류와 여름철 온도 상승에 따른 과열을 방지하기 위해 정격 용량의 80~85%를 실무 상한으로 둡니다.",
+    seo_faq3_q: "Q3. 입력한 데이터가 외부 서버로 전송되나요?",
+    seo_faq3_a: "아니요. 모든 데이터는 브라우저(localStorage)에만 저장됩니다.",
+    link_privacy: "개인정보처리방침 (Privacy Policy)",
+    link_terms: "이용약관 및 면책조항",
+    footer_contact: "문의처 / Contact: kasimayu@orion.ocn.ne.jp",
+    footer_disc: "※본 앱은 완전 무료 업무 보조 도구입니다. 결과의 정확성은 보증되지 않습니다.",
+    modal_terms_title: "📜 이용약관 및 면책조항",
+    modal_terms_p1: "1. 본 앱은 완전 무료이며 모든 데이터는 기기 브라우저(localStorage)에만 저장됩니다.",
+    modal_terms_p2: "2. 운영자는 계산 결과 이용으로 발생하는 어떠한 손해에도 책임을 지지 않습니다.",
+    modal_terms_p3: "3. 문의처: kasimayu@orion.ocn.ne.jp",
+    btn_close: "닫기",
+    st_safe: "SAFE / 안전 범위 내",
+    st_caution: "CAUTION / 안전 상한 초과 (주의)",
+    st_danger: "DANGER / 용량 초과·증설 필요",
+    st_short_safe: "SAFE",
+    st_short_caution: "CAUTION",
+    st_short_danger: "DANGER",
+    mini_bar_ok: "부하율 {pct}% ({st})｜여유 {kva} kVA",
+    mini_bar_over: "부하율 {pct}% ({st})｜초과 +{kva} kVA",
+    lbl_load_pct: "부하율",
+    lbl_safe_cap: "안전상한",
+    headroom_ok: "안전 상한({limit}%)까지 남은 여유: {kva} kVA (약 {kw} kW분)",
+    headroom_over: "안전 상한 초과분: +{kva} kVA (추가 {kw} kW 피크컷 필요)",
+    adv_pf: "💡 역률을 {pf}%로 개선하면 피상전력이 약 {kva} kVA 감소합니다.",
+    adv_df: "🔄 동시가동률을 {df}% 이하로 억제하면 안전 상한 내에 들어옵니다.",
+    payback_instant: "즉시 회수 (0개월)",
+    payback_never: "회수 불가 (산출 제외)",
+    payback_fmt: "{y}년 {m}개월",
+    payback_months_only: "{m}개월",
+    cum_fmt: "{yr}년 누적: {net} (ROI: {roi}%)",
+    no_saved: "저장된 시나리오가 없습니다. '이 안 저장·비교'를 눌러 비교해 보세요.",
+    btn_load: "불러오기",
+    btn_del: "삭제",
+    default_case_name: "시산안",
+    toast_copied: "클립보드에 복사되었습니다",
+    toast_saved: "비교 목록에 저장되었습니다",
+    toast_loaded: "저장된 데이터를 불러왔습니다",
+    toast_reset: "초기값으로 재설정되었습니다",
+    toast_csv: "CSV 파일이 다운로드되었습니다",
+    toast_shared: "소개 문구와 URL이 복사되었습니다",
+    share_text: "무료 변압기 용량 및 피크전력 절감 ROI 계산기 v2:",
+    rep_title: "[전력용량·피크절감 ROI 시산 리포트]",
+    rep_site: "안건명",
+    rep_trans: "변압기 용량",
+    rep_post: "대책 후 부하",
+    rep_save: "연간 순절감액",
+    rep_capex: "실질 초기투자액",
+    rep_payback: "투자 회수기간",
+    rep_roi: "누적 순이익 / ROI",
+    rep_url: "도구 URL"
+  }
+};
+Object.assign(translations, {
+  "es": {
+    doc_title: "Calculadora de Capacidad de Transformador y ROI de Demanda Pico v2 | Power Capacity & Peak Demand ROI Calc v2",
+    app_h1: "Simulador de Capacidad de Transformador y ROI de Demanda Pico v2",
+    app_sub: "Cálculo de transformador, carga eléctrica y cargadores EV (Gratis · Navegador)",
+    lang_auto: "🌐 AUTO (Detectar)",
+    btn_theme: "🌓 Tema",
+    btn_share: "🔗 Compartir",
+    sec_basic_input: "⚡ Datos de Simulación",
+    btn_reset_default: "↺ Restablecer",
+    step1_title: "Control de Transformador y Carga",
+    step1_desc: "Use solo el Paso 1 para verificar rápidamente si su transformador opera en límites seguros.",
+    step2_title: "Reducción de Pico y ROI",
+    step2_desc: "Simule ahorros en demanda, período de recuperación y subvenciones.",
+    lbl_site_name: "Nombre del Sitio / Proyecto",
+    ph_site_name: "Ej.: Plan 3 Cargadores EV Sede Central",
+    lbl_currency: "Símbolo de Moneda",
+    lbl_trans_kva: "Capacidad Actual del Transformador (kVA)",
+    lbl_curr_pf: "Factor de Potencia Actual (%)",
+    lbl_curr_peak: "Demanda Pico Actual (kW)",
+    hint_quick_chips: "Chips de Adición Rápida (añade una fila a la lista):",
+    chip_ev_normal: "+6kW EV Lento",
+    chip_ev_fast: "+50kW EV Rápido",
+    chip_hvac: "+10kW Climatización",
+    chip_ai: "+15kW Servidor IA",
+    chip_add_custom: "+ Añadir fila",
+    chip_clear: "✕ Vaciar lista",
+    chip_name_ev_normal: "Cargador EV Lento",
+    chip_name_ev_fast: "Cargador EV Rápido",
+    chip_name_hvac: "Climatización Comercial",
+    chip_name_ai: "Servidor IA",
+    chip_name_custom: "Equipo añadido",
+    equip_list_title: "📝 Lista de Equipos Añadidos (Nombre, kW, Cant.)",
+    equip_ph_name: "Equipo",
+    equip_ph_kw: "kW",
+    equip_ph_qty: "Cant.",
+    equip_empty: "Sin equipos añadidos. Toque un chip arriba o '+ Añadir fila'.",
+    equip_total_fmt: "Total: {total} kW",
+    equip_eff_fmt: "(Carga efectiva al {df}% de simultaneidad: {eff} kW)",
+    lbl_unit_rate: "Tarifa por Demanda (Moneda / kW·mes)",
+    lbl_cut_kw: "Objetivo de Reducción de Pico (kW)",
+    lbl_capex: "Inversión en Equipos e Instalación (CAPEX)",
+    acc_title: "⚙️ Opciones Avanzadas (Límite 80%, Simultaneidad, FP Objetivo, Subvención, OPEX)",
+    lbl_safe_limit: "Límite Operativo Seguro (%)",
+    hint_safe_limit: "El límite práctico recomendado es 80–85%.",
+    lbl_demand_factor: "Factor de Simultaneidad (%)",
+    hint_demand_factor: "Reduzca este % si usa carga secuencial o control de picos.",
+    lbl_target_pf: "FP Objetivo (% / Vacío = Actual)",
+    ph_target_pf: "Vacío (Usa FP actual)",
+    hint_target_pf: "*Ingrese 95–98% si instala bancos de condensadores o cargadores EV.",
+    lbl_subsidy: "Subvención / Ayuda Esperada",
+    lbl_avoided_capex: "Costo Evitado de Ampliación",
+    lbl_apply_avoided: "Descontar costo evitado de la inversión inicial en el ROI",
+    lbl_annual_opex: "Mantenimiento / OPEX Anual",
+    lbl_eval_years: "Período de Evaluación ROI (Años)",
+    sec_result: "📊 Resultado en Tiempo Real y Retorno (ROI)",
+    slider_demand_lbl: "Factor de Simultaneidad (%)",
+    slider_cut_lbl: "Objetivo de Reducción de Pico (kW)",
+    chart_title: "📈 Flujo de Caja Neto Acumulado (Punto de Equilibrio)",
+    chart_year_prefix: "A",
+    kpi_post_kw: "Demanda Pico Final",
+    kpi_post_kva: "Potencia Aparente Final",
+    kpi_monthly_save: "Ahorro Mensual por Demanda",
+    kpi_annual_net: "Ahorro Neto Anual (Tras OPEX)",
+    kpi_net_capex: "Inversión Inicial Neta",
+    kpi_payback: "Período de Recuperación",
+    kpi_cumulative: "Beneficio Neto Acumulado / ROI",
+    btn_copy_single: "📋 Copiar Informe",
+    btn_save_case: "💾 Guardar y Comparar",
+    btn_print: "🖨️ Imprimir A4 / PDF",
+    practical_note: "*Estimación basada en la capacidad total del transformador (kVA/kW). En obra, verifique ampacidad de cables, caída de tensión y equilibrio de fases.",
+    disc_result: "*Aviso: No se garantiza la exactitud de los resultados, consejos ni gráficos. Toda responsabilidad recae en el usuario.",
+    sec_saved: "📁 Comparativa de Escenarios",
+    btn_copy_compare: "📊 Copiar Comparativa",
+    btn_export_csv: "📥 Exportar CSV",
+    seo_h2: "Guía Práctica de Capacidad de Transformador y ROI de Demanda",
+    seo_p1: "Antes de instalar cargadores EV, climatización o servidores IA, verifique la capacidad del transformador (kVA) y su margen hasta el límite seguro (80%).",
+    seo_usage_q: "Cómo usar esta herramienta (2 pasos)",
+    seo_usage_a: "En el Paso 1 ingrese capacidad y añada equipos; en el Paso 2 defina tarifas e inversión para ver ROI y gráfico.",
+    seo_faq1_q: "Q1. ¿Cómo se calcula el ROI?",
+    seo_faq1_a: "La carga efectiva menos el recorte de pico (kW) determina el ahorro anual neto descontando OPEX y subvenciones.",
+    seo_faq2_q: "Q2. ¿Por qué el límite seguro es 80%?",
+    seo_faq2_a: "Para evitar sobrecalentamiento por corrientes de arranque y altas temperaturas ambientales.",
+    seo_faq3_q: "Q3. ¿Se envían datos a servidores externos?",
+    seo_faq3_a: "No. Todo se calcula y guarda localmente en su navegador (localStorage).",
+    link_privacy: "Política de Privacidad (Privacy Policy)",
+    link_terms: "Términos y Aviso Legal",
+    footer_contact: "Contacto: kasimayu@orion.ocn.ne.jp",
+    footer_disc: "*Herramienta gratuita sin garantía de exactitud; uso bajo responsabilidad del usuario.",
+    modal_terms_title: "📜 Términos de Uso y Aviso Legal",
+    modal_terms_p1: "1. Aplicación 100% gratuita. Todos los datos se guardan localmente (localStorage).",
+    modal_terms_p2: "2. El operador no asume responsabilidad alguna por daños derivados del uso de estas estimaciones.",
+    modal_terms_p3: "3. Contacto: kasimayu@orion.ocn.ne.jp",
+    btn_close: "Cerrar",
+    st_safe: "SAFE / Dentro del Límite Seguro",
+    st_caution: "CAUTION / Supera el Límite Seguro",
+    st_danger: "DANGER / Sobrecarga - Ampliación",
+    st_short_safe: "SAFE",
+    st_short_caution: "CAUTION",
+    st_short_danger: "DANGER",
+    mini_bar_ok: "Carga {pct}% ({st}) | Margen {kva} kVA",
+    mini_bar_over: "Carga {pct}% ({st}) | Exceso +{kva} kVA",
+    lbl_load_pct: "Carga",
+    lbl_safe_cap: "Límite",
+    headroom_ok: "Margen hasta límite ({limit}%): {kva} kVA (~{kw} kW)",
+    headroom_over: "Exceso sobre límite: +{kva} kVA (Recortar {kw} kW)",
+    adv_pf: "💡 Mejorar el FP a {pf}% reduce la potencia aparente en aprox. {kva} kVA.",
+    adv_df: "🔄 Mantener la simultaneidad en {df}% o menos cumple el límite seguro.",
+    payback_instant: "Inmediato (0 meses)",
+    payback_never: "Sin retorno (N/A)",
+    payback_fmt: "{y} años {m} meses",
+    payback_months_only: "{m} meses",
+    cum_fmt: "Neto {yr} años: {net} (ROI: {roi}%)",
+    no_saved: "Sin escenarios guardados. Pulse 'Guardar y Comparar'.",
+    btn_load: "Cargar",
+    btn_del: "Eliminar",
+    default_case_name: "Escenario",
+    toast_copied: "Copiado al portapapeles",
+    toast_saved: "Guardado en la comparativa",
+    toast_loaded: "Escenario cargado",
+    toast_reset: "Valores restablecidos",
+    toast_csv: "Archivo CSV descargado",
+    toast_shared: "Texto y enlace copiados",
+    share_text: "Calculadora gratuita de capacidad de transformador y ROI de demanda v2:",
+    rep_title: "[Informe de Capacidad Eléctrica y ROI]",
+    rep_site: "Proyecto",
+    rep_trans: "Transformador",
+    rep_post: "Carga Final",
+    rep_save: "Ahorro Neto Anual",
+    rep_capex: "Inversión Neta",
+    rep_payback: "Recuperación",
+    rep_roi: "Beneficio Acumulado / ROI",
+    rep_url: "URL"
+  },
+  "pt": {
+    doc_title: "Calculadora de Capacidade de Transformador e ROI de Demanda v2 | Power Capacity & Peak Demand ROI Calc v2",
+    app_h1: "Simulador de Capacidade de Transformador e ROI de Demanda v2",
+    app_sub: "Cálculo de transformador, carga elétrica e carregadores EV (Grátis · Navegador)",
+    lang_auto: "🌐 AUTO (Detectar)",
+    btn_theme: "🌓 Tema",
+    btn_share: "🔗 Indicar App",
+    sec_basic_input: "⚡ Dados da Simulação",
+    btn_reset_default: "↺ Redefinir",
+    step1_title: "Verificação de Transformador e Carga",
+    step1_desc: "Use apenas o Passo 1 para verificar rapidamente se há sobrecarga.",
+    step2_title: "Redução de Pico e ROI",
+    step2_desc: "Simule economia na demanda, payback e subsídios.",
+    lbl_site_name: "Nome do Local / Projeto",
+    ph_site_name: "Ex.: Plano 3 Carregadores EV Matriz",
+    lbl_currency: "Símbolo da Moeda",
+    lbl_trans_kva: "Capacidade do Transformador (kVA)",
+    lbl_curr_pf: "Fator de Potência Atual (%)",
+    lbl_curr_peak: "Demanda de Pico Atual (kW)",
+    hint_quick_chips: "Atalhos Rápidos (adiciona uma linha na lista):",
+    chip_ev_normal: "+6kW EV Lento",
+    chip_ev_fast: "+50kW EV Rápido",
+    chip_hvac: "+10kW Ar Condicionado",
+    chip_ai: "+15kW Servidor IA",
+    chip_add_custom: "+ Adicionar linha",
+    chip_clear: "✕ Limpar lista",
+    chip_name_ev_normal: "Carregador EV Lento",
+    chip_name_ev_fast: "Carregador EV Rápido",
+    chip_name_hvac: "Ar Condicionado Comercial",
+    chip_name_ai: "Servidor IA",
+    chip_name_custom: "Equipamento",
+    equip_list_title: "📝 Lista de Equipamentos (Nome, kW, Qtd)",
+    equip_ph_name: "Equipamento",
+    equip_ph_kw: "kW",
+    equip_ph_qty: "Qtd",
+    equip_empty: "Nenhum equipamento adicionado. Toque em um atalho acima.",
+    equip_total_fmt: "Total: {total} kW",
+    equip_eff_fmt: "(Carga efetiva com {df}% de simultaneidade: {eff} kW)",
+    lbl_unit_rate: "Tarifa de Demanda (Moeda / kW·mês)",
+    lbl_cut_kw: "Meta de Redução de Pico (kW)",
+    lbl_capex: "Investimento Total (CAPEX)",
+    acc_title: "⚙️ Opções Avançadas (Limite 80%, Simultaneidade, FP Alvo, Subsídio, OPEX)",
+    lbl_safe_limit: "Limite Seguro do Transformador (%)",
+    hint_safe_limit: "Recomendado: 80–85%.",
+    lbl_demand_factor: "Fator de Simultaneidade (%)",
+    hint_demand_factor: "Reduza para recarga sequencial ou controle de pico.",
+    lbl_target_pf: "FP Alvo (% / Vazio = Atual)",
+    ph_target_pf: "Vazio (Usa FP atual)",
+    hint_target_pf: "*Insira 95–98% para banco de capacitores ou carregadores EV.",
+    lbl_subsidy: "Subsídio Previsto",
+    lbl_avoided_capex: "Custo Evitado de Ampliação",
+    lbl_apply_avoided: "Abater custo evitado do investimento inicial no ROI",
+    lbl_annual_opex: "Manutenção / OPEX Anual",
+    lbl_eval_years: "Período ROI (Anos)",
+    sec_result: "📊 Resultado em Tempo Real e ROI",
+    slider_demand_lbl: "Fator de Simultaneidade (%)",
+    slider_cut_lbl: "Meta de Redução de Pico (kW)",
+    chart_title: "📈 Fluxo de Caixa Líquido Acumulado (Payback)",
+    chart_year_prefix: "A",
+    kpi_post_kw: "Demanda de Pico Final",
+    kpi_post_kva: "Potência Aparente Final",
+    kpi_monthly_save: "Economia Mensal na Demanda",
+    kpi_annual_net: "Economia Líquida Anual (Após OPEX)",
+    kpi_net_capex: "Investimento Inicial Líquido",
+    kpi_payback: "Prazo de Retorno (Payback)",
+    kpi_cumulative: "Lucro Líquido Acumulado / ROI",
+    btn_copy_single: "📋 Copiar Relatório",
+    btn_save_case: "💾 Salvar e Comparar",
+    btn_print: "🖨️ Imprimir A4 / PDF",
+    practical_note: "*Estimativa baseada na capacidade total (kVA/kW). Na obra, verifique cabos, queda de tensão e equilíbrio de fases.",
+    disc_result: "*Aviso: Precisão dos resultados, conselhos e gráficos não garantida. Toda responsabilidade pertence ao usuário.",
+    sec_saved: "📁 Cenários Salvos",
+    btn_copy_compare: "📊 Copiar Comparativo",
+    btn_export_csv: "📥 Exportar CSV",
+    seo_h2: "Guia Prático: Capacidade de Transformador e ROI",
+    seo_p1: "Verifique a folga do transformador (kVA) antes de instalar carregadores EV, ar-condicionado ou servidores IA.",
+    seo_usage_q: "Como usar (2 passos)",
+    seo_usage_a: "No Passo 1 informe capacidade e equipamentos; no Passo 2 defina tarifa e investimento para ver o gráfico ROI.",
+    seo_faq1_q: "Q1. Como é calculado o ROI?",
+    seo_faq1_a: "A economia anual líquida considera carga efetiva, corte de pico, OPEX e subsídios.",
+    seo_faq2_q: "Q2. Por que o limite seguro é 80%?",
+    seo_faq2_a: "Para evitar superaquecimento por correntes de partida e calor ambiente.",
+    seo_faq3_q: "Q3. Dados são enviados a servidores?",
+    seo_faq3_a: "Não. Tudo fica salvo apenas no navegador (localStorage).",
+    link_privacy: "Política de Privacidade (Privacy Policy)",
+    link_terms: "Termos e Aviso Legal",
+    footer_contact: "Contato: kasimayu@orion.ocn.ne.jp",
+    footer_disc: "*Ferramenta gratuita sem garantia de precisão; uso sob responsabilidade do usuário.",
+    modal_terms_title: "📜 Termos de Uso e Aviso Legal",
+    modal_terms_p1: "1. Aplicativo 100% gratuito. Dados salvos localmente (localStorage).",
+    modal_terms_p2: "2. O operador não se responsabiliza por danos decorrentes do uso das simulações.",
+    modal_terms_p3: "3. Contato: kasimayu@orion.ocn.ne.jp",
+    btn_close: "Fechar",
+    st_safe: "SAFE / Limite Seguro",
+    st_caution: "CAUTION / Acima do Limite",
+    st_danger: "DANGER / Sobrecarga",
+    st_short_safe: "SAFE",
+    st_short_caution: "CAUTION",
+    st_short_danger: "DANGER",
+    mini_bar_ok: "Carga {pct}% ({st}) | Folga {kva} kVA",
+    mini_bar_over: "Carga {pct}% ({st}) | Excesso +{kva} kVA",
+    lbl_load_pct: "Carga",
+    lbl_safe_cap: "Limite",
+    headroom_ok: "Folga até o limite ({limit}%): {kva} kVA (~{kw} kW)",
+    headroom_over: "Excesso: +{kva} kVA (Cortar {kw} kW)",
+    adv_pf: "💡 Melhorar o FP para {pf}% reduz a potência aparente em ~{kva} kVA.",
+    adv_df: "🔄 Limitar a simultaneidade a {df}% mantém dentro do limite seguro.",
+    payback_instant: "Imediato (0 meses)",
+    payback_never: "Sem retorno (N/A)",
+    payback_fmt: "{y} anos {m} meses",
+    payback_months_only: "{m} meses",
+    cum_fmt: "Líquido {yr} anos: {net} (ROI: {roi}%)",
+    no_saved: "Nenhum cenário salvo.",
+    btn_load: "Carregar",
+    btn_del: "Excluir",
+    default_case_name: "Cenário",
+    toast_copied: "Copiado para a área de transferência",
+    toast_saved: "Salvo na lista",
+    toast_loaded: "Cenário carregado",
+    toast_reset: "Valores redefinidos",
+    toast_csv: "CSV baixado",
+    toast_shared: "Link copiado",
+    share_text: "Calculadora gratuita de transformador e ROI v2:",
+    rep_title: "[Relatório de Capacidade e ROI]",
+    rep_site: "Projeto",
+    rep_trans: "Transformador",
+    rep_post: "Carga Final",
+    rep_save: "Economia Líquida Anual",
+    rep_capex: "Investimento Líquido",
+    rep_payback: "Payback",
+    rep_roi: "Lucro Acumulado / ROI",
+    rep_url: "URL"
+  },
+  "fr": {
+    doc_title: "Calculateur Capacité Transformateur & ROI Pointe v2 | Power Capacity & Peak Demand ROI Calc v2",
+    app_h1: "Simulateur de Capacité Transformateur et ROI Pointe v2",
+    app_sub: "Calcul de transformateur, charge électrique et bornes IRVE (Gratuit · Navigateur)",
+    lang_auto: "🌐 AUTO (Détecter)",
+    btn_theme: "🌓 Thème",
+    btn_share: "🔗 Partager",
+    sec_basic_input: "⚡ Paramètres de Simulation",
+    btn_reset_default: "↺ Réinitialiser",
+    step1_title: "Vérification Transformateur & Charge",
+    step1_desc: "Utilisez l'Étape 1 seule pour vérifier rapidement le risque de surcharge.",
+    step2_title: "Écrêtage de Pointe & ROI",
+    step2_desc: "Simulez économies, temps de retour et subventions.",
+    lbl_site_name: "Nom du Site / Projet",
+    ph_site_name: "Ex. : Projet 3 Bornes IRVE Siège",
+    lbl_currency: "Symbole Monétaire",
+    lbl_trans_kva: "Capacité Transformateur (kVA)",
+    lbl_curr_pf: "Facteur de Puissance Actuel (%)",
+    lbl_curr_peak: "Puissance de Pointe Actuelle (kW)",
+    hint_quick_chips: "Ajout Rapide (ajoute une ligne à la liste) :",
+    chip_ev_normal: "+6kW Borne AC",
+    chip_ev_fast: "+50kW Borne Rapide",
+    chip_hvac: "+10kW CVC",
+    chip_ai: "+15kW Serveur IA",
+    chip_add_custom: "+ Ajouter ligne",
+    chip_clear: "✕ Vider la liste",
+    chip_name_ev_normal: "Borne IRVE AC",
+    chip_name_ev_fast: "Borne IRVE Rapide",
+    chip_name_hvac: "CVC Tertiaire",
+    chip_name_ai: "Serveur IA",
+    chip_name_custom: "Équipement",
+    equip_list_title: "📝 Liste des Équipements (Nom, kW, Qté)",
+    equip_ph_name: "Nom",
+    equip_ph_kw: "kW",
+    equip_ph_qty: "Qté",
+    equip_empty: "Aucun équipement ajouté. Cliquez sur un raccourci ci-dessus.",
+    equip_total_fmt: "Total : {total} kW",
+    equip_eff_fmt: "(Charge effective à {df}% : {eff} kW)",
+    lbl_unit_rate: "Tarif Prime Fixe (Devise / kW·mois)",
+    lbl_cut_kw: "Objectif d'Écrêtage (kW)",
+    lbl_capex: "Investissement Total (CAPEX)",
+    acc_title: "⚙️ Options Avancées (Seuil 80%, Foisonnement, FP Cible, Subvention, OPEX)",
+    lbl_safe_limit: "Seuil Sûr Transformateur (%)",
+    hint_safe_limit: "Recommandé : 80–85 %.",
+    lbl_demand_factor: "Coefficient de Foisonnement (%)",
+    hint_demand_factor: "Réduisez en cas de charge séquentielle.",
+    lbl_target_pf: "FP Cible (% / Vide = Actuel)",
+    ph_target_pf: "Vide (FP actuel)",
+    hint_target_pf: "*Saisissez 95–98 % pour compensation réactive.",
+    lbl_subsidy: "Subvention Prévue",
+    lbl_avoided_capex: "Coût d'Extension Évité",
+    lbl_apply_avoided: "Déduire le coût évité de l'investissement initial",
+    lbl_annual_opex: "OPEX Annuel",
+    lbl_eval_years: "Durée ROI (Ans)",
+    sec_result: "📊 Diagnostic Temps Réel & ROI",
+    slider_demand_lbl: "Foisonnement (%)",
+    slider_cut_lbl: "Objectif d'Écrêtage (kW)",
+    chart_title: "📈 Flux Net Cumulé (Seuil de Rentabilité)",
+    chart_year_prefix: "A",
+    kpi_post_kw: "Pointe Finale",
+    kpi_post_kva: "Puissance Apparente Finale",
+    kpi_monthly_save: "Économie Mensuelle",
+    kpi_annual_net: "Gain Net Annuel",
+    kpi_net_capex: "Investissement Net",
+    kpi_payback: "Temps de Retour",
+    kpi_cumulative: "Bénéfice Cumulé / ROI",
+    btn_copy_single: "📋 Copier le Rapport",
+    btn_save_case: "💾 Enregistrer",
+    btn_print: "🖨️ Imprimer A4 / PDF",
+    practical_note: "*Estimation basée sur la puissance totale (kVA/kW). Vérifiez câbles, chute de tension et équilibrage des phases.",
+    disc_result: "*Clause : Aucune garantie d'exactitude des résultats, conseils ou graphiques.",
+    sec_saved: "📁 Scénarios Enregistrés",
+    btn_copy_compare: "📊 Copier Comparatif",
+    btn_export_csv: "📥 Export CSV",
+    seo_h2: "Guide Pratique : Transformateur et ROI d'Écrêtage",
+    seo_p1: "Vérifiez la marge de votre transformateur (kVA) avant d'installer des bornes IRVE ou serveurs IA.",
+    seo_usage_q: "Mode d'emploi (2 étapes)",
+    seo_usage_a: "Étape 1 : capacité et équipements. Étape 2 : tarif et investissement pour le graphique ROI.",
+    seo_faq1_q: "Q1. Comment est calculé le ROI ?",
+    seo_faq1_a: "Gain annuel net après OPEX, subventions et coût d'extension évité.",
+    seo_faq2_q: "Q2. Pourquoi 80 % ?",
+    seo_faq2_a: "Pour éviter la surchauffe liée aux appels de courant et à la température.",
+    seo_faq3_q: "Q3. Données envoyées ?",
+    seo_faq3_a: "Non, tout reste en local (localStorage).",
+    link_privacy: "Confidentialité (Privacy Policy)",
+    link_terms: "Conditions & Mentions",
+    footer_contact: "Contact : kasimayu@orion.ocn.ne.jp",
+    footer_disc: "*Outil gratuit sans garantie d'exactitude.",
+    modal_terms_title: "📜 Conditions d'Utilisation",
+    modal_terms_p1: "1. 100 % gratuit. Données locales (localStorage).",
+    modal_terms_p2: "2. L'éditeur décline toute responsabilité.",
+    modal_terms_p3: "3. Contact : kasimayu@orion.ocn.ne.jp",
+    btn_close: "Fermer",
+    st_safe: "SAFE / Limite Sûre",
+    st_caution: "CAUTION / Seuil Dépassé",
+    st_danger: "DANGER / Surcharge",
+    st_short_safe: "SAFE",
+    st_short_caution: "CAUTION",
+    st_short_danger: "DANGER",
+    mini_bar_ok: "Charge {pct}% ({st}) | Marge {kva} kVA",
+    mini_bar_over: "Charge {pct}% ({st}) | +{kva} kVA",
+    lbl_load_pct: "Charge",
+    lbl_safe_cap: "Seuil",
+    headroom_ok: "Marge avant seuil ({limit} %) : {kva} kVA (~{kw} kW)",
+    headroom_over: "Dépassement : +{kva} kVA ({kw} kW à écrêter)",
+    adv_pf: "💡 Un FP de {pf}% réduit la puissance apparente d'environ {kva} kVA.",
+    adv_df: "🔄 Limiter le foisonnement à {df}% maintient la charge dans la limite sûre.",
+    payback_instant: "Immédiat (0 mois)",
+    payback_never: "Non rentable (N/A)",
+    payback_fmt: "{y} ans {m} mois",
+    payback_months_only: "{m} mois",
+    cum_fmt: "Net {yr} ans : {net} (ROI : {roi}%)",
+    no_saved: "Aucun scénario enregistré.",
+    btn_load: "Charger",
+    btn_del: "Supprimer",
+    default_case_name: "Scénario",
+    toast_copied: "Copié",
+    toast_saved: "Enregistré",
+    toast_loaded: "Chargé",
+    toast_reset: "Réinitialisé",
+    toast_csv: "CSV téléchargé",
+    toast_shared: "Lien copié",
+    share_text: "Calculateur gratuit transformateur & ROI v2 :",
+    rep_title: "[Rapport Capacité & ROI]",
+    rep_site: "Projet",
+    rep_trans: "Transformateur",
+    rep_post: "Charge Finale",
+    rep_save: "Gain Net Annuel",
+    rep_capex: "Investissement Net",
+    rep_payback: "Retour",
+    rep_roi: "Bénéfice Cumulé / ROI",
+    rep_url: "URL"
+  },
+  "de": {
+    doc_title: "Transformatorkapazität & Lastspitzen-ROI Rechner v2 | Power Capacity & Peak Demand ROI Calc v2",
+    app_h1: "Transformatorkapazität & Lastspitzen-ROI Rechner v2",
+    app_sub: "Transformator-Auslastung, Leistungsfaktor kVA & Ladeinfrastruktur (Kostenlos · Browser)",
+    lang_auto: "🌐 AUTO (Erkennen)",
+    btn_theme: "🌓 Ansicht",
+    btn_share: "🔗 Teilen",
+    sec_basic_input: "⚡ Simulationsdaten",
+    btn_reset_default: "↺ Zurücksetzen",
+    step1_title: "Trafo- & Lastprüfung",
+    step1_desc: "Nutzen Sie nur Schritt 1, um schnell eine Überlastung auszuschließen.",
+    step2_title: "Lastspitzenkappung & ROI",
+    step2_desc: "Simulieren Sie Einsparungen, Amortisation und Förderungen.",
+    lbl_site_name: "Standort / Projekt",
+    ph_site_name: "z. B. Hauptwerk 3x E-Ladestationen",
+    lbl_currency: "Währung",
+    lbl_trans_kva: "Transformatorkapazität (kVA)",
+    lbl_curr_pf: "Aktueller Leistungsfaktor (%)",
+    lbl_curr_peak: "Aktuelle Spitzenlast (kW)",
+    hint_quick_chips: "Schnellauswahl (fügt Zeile zur Liste hinzu):",
+    chip_ev_normal: "+6kW Wallbox",
+    chip_ev_fast: "+50kW Schnelllader",
+    chip_hvac: "+10kW Klima",
+    chip_ai: "+15kW KI-Server",
+    chip_add_custom: "+ Zeile",
+    chip_clear: "✕ Leeren",
+    chip_name_ev_normal: "Wallbox AC",
+    chip_name_ev_fast: "Schnelllader DC",
+    chip_name_hvac: "Gewerbeklima",
+    chip_name_ai: "KI-Server",
+    chip_name_custom: "Verbraucher",
+    equip_list_title: "📝 Verbraucherliste (Name, kW, Anz.)",
+    equip_ph_name: "Name",
+    equip_ph_kw: "kW",
+    equip_ph_qty: "Anz.",
+    equip_empty: "Keine Verbraucher hinzugefügt.",
+    equip_total_fmt: "Gesamt: {total} kW",
+    equip_eff_fmt: "(Effektiv bei {df}% Gleichzeitigkeit: {eff} kW)",
+    lbl_unit_rate: "Leistungspreis (Währung / kW·Monat)",
+    lbl_cut_kw: "Ziel-Lastkappung (kW)",
+    lbl_capex: "Investitionskosten (CAPEX)",
+    acc_title: "⚙️ Erweiterte Optionen (80%-Limit, Gleichzeitigkeit, Ziel-cos φ, Förderung, OPEX)",
+    lbl_safe_limit: "Sicheres Limit (%)",
+    hint_safe_limit: "Empfohlen: 80–85 %.",
+    lbl_demand_factor: "Gleichzeitigkeitsfaktor (%)",
+    hint_demand_factor: "Bei Lastmanagement reduzieren.",
+    lbl_target_pf: "Ziel-cos φ (% / Leer = Aktuell)",
+    ph_target_pf: "Leer (Aktuell)",
+    hint_target_pf: "*95–98 % bei Blindleistungskompensation.",
+    lbl_subsidy: "Förderung",
+    lbl_avoided_capex: "Vermiedene Erweiterungskosten",
+    lbl_apply_avoided: "Vermiedene Kosten bei ROI anrechnen",
+    lbl_annual_opex: "Jährliche OPEX",
+    lbl_eval_years: "ROI-Jahre",
+    sec_result: "📊 Echtzeit-Prüfung & ROI",
+    slider_demand_lbl: "Gleichzeitigkeitsfaktor (%)",
+    slider_cut_lbl: "Ziel-Lastkappung (kW)",
+    chart_title: "📈 Kumulierter Netto-Cashflow (Break-Even)",
+    chart_year_prefix: "J",
+    kpi_post_kw: "End-Spitzenlast",
+    kpi_post_kva: "End-Scheinleistung",
+    kpi_monthly_save: "Monatliche Ersparnis",
+    kpi_annual_net: "Jährlicher Netto-Vorteil",
+    kpi_net_capex: "Netto-Investition",
+    kpi_payback: "Amortisation",
+    kpi_cumulative: "Kumulierter Gewinn / ROI",
+    btn_copy_single: "📋 Bericht kopieren",
+    btn_save_case: "💾 Speichern",
+    btn_print: "🖨️ A4 drucken / PDF",
+    practical_note: "*Überschlagsrechnung (kVA/kW). Vor Installation Kabelquerschnitt, Spannungsfall und Phasenbalance prüfen.",
+    disc_result: "*Haftungsausschluss: Keine Gewähr auf Richtigkeit von Ergebnissen, Hinweisen oder Diagrammen.",
+    sec_saved: "📁 Gespeicherte Szenarien",
+    btn_copy_compare: "📊 Vergleich kopieren",
+    btn_export_csv: "📥 CSV-Export",
+    seo_h2: "Praxisleitfaden: Transformator & Lastspitzen-ROI",
+    seo_p1: "Prüfen Sie vor Installation von Wallboxen oder KI-Servern die verbleibende Trafo-Kapazität (kVA).",
+    seo_usage_q: "Anleitung (2 Schritte)",
+    seo_usage_a: "Schritt 1: Kapazität & Verbraucher. Schritt 2: Tarif & CAPEX für ROI-Diagramm.",
+    seo_faq1_q: "Q1. Wie wird der ROI berechnet?",
+    seo_faq1_a: "Jährliche Netto-Ersparnis abzüglich OPEX unter Berücksichtigung von Zuschüssen.",
+    seo_faq2_q: "Q2. Warum 80 % Limit?",
+    seo_faq2_a: "Schutz vor Überhitzung durch Einschaltströme und Umgebungstemperatur.",
+    seo_faq3_q: "Q3. Werden Daten übertragen?",
+    seo_faq3_a: "Nein, alles bleibt lokal (localStorage).",
+    link_privacy: "Datenschutz (Privacy Policy)",
+    link_terms: "Nutzungsbedingungen",
+    footer_contact: "Kontakt: kasimayu@orion.ocn.ne.jp",
+    footer_disc: "*Kostenloses Tool ohne Gewähr.",
+    modal_terms_title: "📜 Nutzungsbedingungen",
+    modal_terms_p1: "1. 100 % kostenlos. Lokale Speicherung (localStorage).",
+    modal_terms_p2: "2. Keine Haftung für Schäden.",
+    modal_terms_p3: "3. Kontakt: kasimayu@orion.ocn.ne.jp",
+    btn_close: "Schließen",
+    st_safe: "SAFE / Sicherer Bereich",
+    st_caution: "CAUTION / Limit überschritten",
+    st_danger: "DANGER / Überlast",
+    st_short_safe: "SAFE",
+    st_short_caution: "CAUTION",
+    st_short_danger: "DANGER",
+    mini_bar_ok: "Last {pct}% ({st}) | Reserve {kva} kVA",
+    mini_bar_over: "Last {pct}% ({st}) | +{kva} kVA",
+    lbl_load_pct: "Last",
+    lbl_safe_cap: "Limit",
+    headroom_ok: "Reserve bis {limit}%: {kva} kVA (~{kw} kW)",
+    headroom_over: "Überschreitung: +{kva} kVA ({kw} kW kappen)",
+    adv_pf: "💡 Ein cos φ von {pf}% senkt die Scheinleistung um ca. {kva} kVA.",
+    adv_df: "🔄 Maximal {df}% Gleichzeitigkeit hält die Last im sicheren Bereich.",
+    payback_instant: "Sofort (0 Monate)",
+    payback_never: "Keine Amortisation (N/A)",
+    payback_fmt: "{y} J. {m} Mon.",
+    payback_months_only: "{m} Mon.",
+    cum_fmt: "Netto {yr} J.: {net} (ROI: {roi}%)",
+    no_saved: "Keine Szenarien gespeichert.",
+    btn_load: "Laden",
+    btn_del: "Löschen",
+    default_case_name: "Szenario",
+    toast_copied: "Kopiert",
+    toast_saved: "Gespeichert",
+    toast_loaded: "Geladen",
+    toast_reset: "Zurückgesetzt",
+    toast_csv: "CSV heruntergeladen",
+    toast_shared: "Link kopiert",
+    share_text: "Kostenloser Transformator- & Lastspitzen-ROI Rechner v2:",
+    rep_title: "[Bericht Kapazität & ROI]",
+    rep_site: "Projekt",
+    rep_trans: "Transformator",
+    rep_post: "Endlast",
+    rep_save: "Jährl. Netto-Ersparnis",
+    rep_capex: "Netto-Investition",
+    rep_payback: "Amortisation",
+    rep_roi: "Kumulierter Gewinn / ROI",
+    rep_url: "URL"
+  }
+});
+
+const STORAGE_STATE_KEY = "pcr_calc_state_v2";
+const STORAGE_CASES_KEY = "pcr_calc_cases_v2";
+const STORAGE_LANG_KEY = "pcr_calc_lang_v2";
+const STORAGE_THEME_KEY = "pcr_calc_theme_v2";
+
+const DEFAULTS = {
+  siteName: "",
+  currencySymbol: "¥",
+  transKva: 300,
+  currPf: 85,
+  currPeakKw: 180,
+  equipList: [{ name: "EV普通充電器", kw: 6, qty: 5 }],
+  unitRate: 1800,
+  cutKw: 25,
+  capex: 1500000,
+  safeLimitPct: 80,
+  demandFactor: 100,
+  targetPf: "",
+  subsidy: 0,
+  avoidedCapex: 0,
+  applyAvoidedCapex: true,
+  annualOpex: 0,
+  evalYears: 5
+};
+
+let currentLang = "ja";
+let equipList = [];
+let lastCalc = null;
+
+function $(id){ return document.getElementById(id); }
+
+function parseNum(val, fallback){
+  if(val === null || val === undefined) return fallback;
+  const cleaned = String(val).replace(/,/g, "").replace(/[^\d.-]/g, "");
+  if(cleaned === "" || cleaned === "-" || cleaned === ".") return fallback;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function formatComma(num, decimals){
+  if(!Number.isFinite(num)) return "0";
+  const fixed = decimals !== undefined ? num.toFixed(decimals) : String(num);
+  const parts = fixed.split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return parts.join(".");
+}
+
+function clamp(n, min, max){
+  return Math.min(max, Math.max(min, n));
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function detectSystemLang(){
+  const raw = (navigator.language || "en").toLowerCase();
+  if(raw.startsWith("ja")) return "ja";
+  if(raw.startsWith("zh")) return "zh";
+  if(raw.startsWith("ko")) return "ko";
+  if(raw.startsWith("es")) return "es";
+  if(raw.startsWith("pt")) return "pt";
+  if(raw.startsWith("fr")) return "fr";
+  if(raw.startsWith("de")) return "de";
+  return "en";
+}
+
+function t(key, vars){
+  const dict = translations[currentLang] || translations["en"];
+  let str = dict[key] !== undefined ? dict[key] : (translations["en"][key] || key);
+  if(vars){
+    Object.keys(vars).forEach(k => {
+      str = str.replace(new RegExp("\\{" + k + "\\}", "g"), vars[k]);
+    });
+  }
+  return str;
+}
+
+function updateLanguage(sel){
+  const chosen = sel || $("langSelect").value || "auto";
+  currentLang = chosen === "auto" ? detectSystemLang() : chosen;
+  document.documentElement.lang = currentLang;
+  document.documentElement.setAttribute("dir", "ltr");
+  $("docTitle").textContent = t("doc_title");
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if(k) el.textContent = t(k);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const k = el.getAttribute("data-i18n-placeholder");
+    if(k) el.placeholder = t(k);
+  });
+  renderEquipList();
+  recalculate();
+  renderSavedCases();
+}
+
+function showToast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function flashInput(el){
+  if(!el) return;
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 450);
+}
+
+function getEquipTotalKw(){
+  return equipList.reduce((sum, row) => {
+    const kw = Math.max(0, parseNum(row.kw, 0));
+    const qty = Math.max(0, parseNum(row.qty, 0));
+    return sum + kw * qty;
+  }, 0);
+}
+
+function renderEquipList(){
+  const wrap = $("equipRows");
+  wrap.innerHTML = "";
+  if(equipList.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "hint";
+    empty.textContent = t("equip_empty");
+    wrap.appendChild(empty);
+    return;
+  }
+  equipList.forEach((row, idx) => {
+    const div = document.createElement("div");
+    div.className = "equip-row";
+    div.innerHTML = `
+      <input type="text" class="inp eq-name" data-idx="${idx}" value="${escapeHtml(row.name || "")}" placeholder="${escapeHtml(t("equip_ph_name"))}">
+      <input type="number" inputmode="decimal" min="0" step="any" class="inp num eq-kw" data-idx="${idx}" value="${escapeHtml(row.kw)}" placeholder="${escapeHtml(t("equip_ph_kw"))}">
+      <input type="number" inputmode="numeric" min="0" step="1" class="inp num eq-qty" data-idx="${idx}" value="${escapeHtml(row.qty)}" placeholder="${escapeHtml(t("equip_ph_qty"))}">
+      <button type="button" class="btn-del-row" data-del-idx="${idx}" aria-label="Delete">✕</button>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function readStateFromUI(){
+  const rawTargetPf = $("targetPf").value.trim();
+  return {
+    siteName: $("siteName").value,
+    currencySymbol: $("currencySymbol").value || "¥",
+    transKva: Math.max(1, parseNum($("transKva").value, DEFAULTS.transKva)),
+    currPf: clamp(parseNum($("currPf").value, DEFAULTS.currPf), 10, 100),
+    currPeakKw: Math.max(0, parseNum($("currPeakKw").value, DEFAULTS.currPeakKw)),
+    equipList: equipList.map(r => ({
+      name: String(r.name || ""),
+      kw: Math.max(0, parseNum(r.kw, 0)),
+      qty: Math.max(0, parseNum(r.qty, 0))
+    })),
+    unitRate: Math.max(0, parseNum($("unitRate").value, DEFAULTS.unitRate)),
+    cutKw: Math.max(0, parseNum($("cutKw").value, DEFAULTS.cutKw)),
+    capex: Math.max(0, parseNum($("capex").value, DEFAULTS.capex)),
+    safeLimitPct: clamp(parseNum($("safeLimitPct").value, DEFAULTS.safeLimitPct), 10, 100),
+    demandFactor: clamp(parseNum($("demandFactor").value, DEFAULTS.demandFactor), 0, 100),
+    targetPf: rawTargetPf === "" ? "" : clamp(parseNum(rawTargetPf, 95), 10, 100),
+    subsidy: Math.max(0, parseNum($("subsidy").value, 0)),
+    avoidedCapex: Math.max(0, parseNum($("avoidedCapex").value, 0)),
+    applyAvoidedCapex: Boolean($("applyAvoidedCapex").checked),
+    annualOpex: Math.max(0, parseNum($("annualOpex").value, 0)),
+    evalYears: clamp(parseNum($("evalYears").value, 5), 1, 20)
+  };
+}
+
+function applyStateToUI(st){
+  $("siteName").value = st.siteName || "";
+  $("currencySymbol").value = st.currencySymbol || "¥";
+  $("transKva").value = formatComma(st.transKva);
+  $("currPf").value = formatComma(st.currPf);
+  $("currPeakKw").value = formatComma(st.currPeakKw);
+  equipList = Array.isArray(st.equipList)
+    ? st.equipList.map(r => ({ name: String(r.name || ""), kw: Math.max(0, parseNum(r.kw, 0)), qty: Math.max(0, parseNum(r.qty, 1)) }))
+    : DEFAULTS.equipList.map(r => Object.assign({}, r));
+  $("unitRate").value = formatComma(st.unitRate);
+  $("cutKw").value = formatComma(st.cutKw);
+  $("capex").value = formatComma(st.capex);
+  $("safeLimitPct").value = formatComma(st.safeLimitPct);
+  $("demandFactor").value = formatComma(st.demandFactor);
+  $("targetPf").value = st.targetPf === "" ? "" : formatComma(st.targetPf);
+  $("subsidy").value = formatComma(st.subsidy);
+  $("avoidedCapex").value = formatComma(st.avoidedCapex);
+  $("applyAvoidedCapex").checked = st.applyAvoidedCapex !== false;
+  $("annualOpex").value = formatComma(st.annualOpex);
+  $("evalYears").value = formatComma(st.evalYears);
+  renderEquipList();
+}
+
+function saveState(st){
+  try { localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(st)); } catch(e){}
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_STATE_KEY);
+    if(!raw) return Object.assign({}, DEFAULTS, { equipList: DEFAULTS.equipList.map(r => Object.assign({}, r)) });
+    const parsed = JSON.parse(raw);
+    if(!parsed || typeof parsed !== "object") return Object.assign({}, DEFAULTS);
+    return {
+      siteName: typeof parsed.siteName === "string" ? parsed.siteName : "",
+      currencySymbol: typeof parsed.currencySymbol === "string" && parsed.currencySymbol ? parsed.currencySymbol : "¥",
+      transKva: Math.max(1, parseNum(parsed.transKva, DEFAULTS.transKva)),
+      currPf: clamp(parseNum(parsed.currPf, DEFAULTS.currPf), 10, 100),
+      currPeakKw: Math.max(0, parseNum(parsed.currPeakKw, DEFAULTS.currPeakKw)),
+      equipList: Array.isArray(parsed.equipList) ? parsed.equipList : DEFAULTS.equipList.map(r => Object.assign({}, r)),
+      unitRate: Math.max(0, parseNum(parsed.unitRate, DEFAULTS.unitRate)),
+      cutKw: Math.max(0, parseNum(parsed.cutKw, DEFAULTS.cutKw)),
+      capex: Math.max(0, parseNum(parsed.capex, DEFAULTS.capex)),
+      safeLimitPct: clamp(parseNum(parsed.safeLimitPct, DEFAULTS.safeLimitPct), 10, 100),
+      demandFactor: clamp(parseNum(parsed.demandFactor, DEFAULTS.demandFactor), 0, 100),
+      targetPf: parsed.targetPf === "" || parsed.targetPf === null || parsed.targetPf === undefined ? "" : clamp(parseNum(parsed.targetPf, 95), 10, 100),
+      subsidy: Math.max(0, parseNum(parsed.subsidy, 0)),
+      avoidedCapex: Math.max(0, parseNum(parsed.avoidedCapex, 0)),
+      applyAvoidedCapex: parsed.applyAvoidedCapex !== false,
+      annualOpex: Math.max(0, parseNum(parsed.annualOpex, 0)),
+      evalYears: clamp(parseNum(parsed.evalYears, 5), 1, 20)
+    };
+  } catch(e){
+    return Object.assign({}, DEFAULTS, { equipList: DEFAULTS.equipList.map(r => Object.assign({}, r)) });
+  }
+}
+
+function drawRoiSvgChart(netCapex, annualNetSave, years){
+  const svg = $("roiSvgChart");
+  if(!svg) return;
+  const W = 420, H = 175, padL = 18, padR = 12, padT = 22, padB = 26;
+  const count = clamp(Math.round(years), 1, 12);
+  const vals = [];
+  for(let y = 1; y <= count; y++){
+    vals.push((annualNetSave * y) - netCapex);
+  }
+  const maxAbs = Math.max(1, ...vals.map(v => Math.abs(v)));
+  const zeroY = padT + (H - padT - padB) / 2;
+  const maxBarH = (H - padT - padB) / 2 - 4;
+  const slotW = (W - padL - padR) / count;
+  const barW = Math.max(12, slotW * 0.62);
+
+  let html = `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2"/>`;
+  vals.forEach((v, i) => {
+    const h = Math.max(2, (Math.abs(v) / maxAbs) * maxBarH);
+    const x = padL + i * slotW + (slotW - barW) / 2;
+    const y = v >= 0 ? zeroY - h : zeroY;
+    const color = v >= 0 ? "var(--svg-pos)" : "var(--svg-neg)";
+    html += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${color}" fill-opacity="0.88"/>`;
+    html += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)">${t("chart_year_prefix")}${i + 1}</text>`;
+  });
+  svg.innerHTML = html;
+}
+
+function recalculate(){
+  const st = readStateFromUI();
+  saveState(st);
+
+  const totalAddKw = getEquipTotalKw();
+  const effectiveAddKw = totalAddKw * (st.demandFactor / 100);
+  const postPeakKw = Math.max(0, st.currPeakKw + effectiveAddKw - st.cutKw);
+  const appliedPf = st.targetPf !== "" ? clamp(Number(st.targetPf), 10, 100) : st.currPf;
+  const postKva = postPeakKw / (appliedPf / 100);
+
+  const loadPct = (postKva / st.transKva) * 100;
+  const safeLimitKva = st.transKva * (st.safeLimitPct / 100);
+  const headroomKva = safeLimitKva - postKva;
+  const headroomKw = Math.abs(headroomKva) * (appliedPf / 100);
+
+  // 明細合計バー更新
+  $("equipTotalBar").innerHTML =
+    escapeHtml(t("equip_total_fmt", { total: formatComma(totalAddKw, 1) })) +
+    ' <span class="equip-eff-note">' +
+    escapeHtml(t("equip_eff_fmt", { df: st.demandFactor, eff: formatComma(effectiveAddKw, 1) })) +
+    "</span>";
+
+  // スライダー同期
+  $("sliderDemand").value = st.demandFactor;
+  $("sliderDemandVal").textContent = st.demandFactor + "%";
+  const cutMax = Math.max(200, Math.ceil((st.currPeakKw + totalAddKw) / 10) * 10);
+  $("sliderCut").max = cutMax;
+  $("sliderCut").value = Math.min(cutMax, st.cutKw);
+  $("sliderCutVal").textContent = formatComma(st.cutKw) + " kW";
+
+  const monthlySave = st.cutKw * st.unitRate;
+  const annualGrossSave = monthlySave * 12;
+  const annualNetSave = annualGrossSave - st.annualOpex;
+  const offsetAvoided = st.applyAvoidedCapex ? st.avoidedCapex : 0;
+  const netCapex = Math.max(0, st.capex - st.subsidy - offsetAvoided);
+
+  let paybackText = "";
+  if(netCapex <= 0){
+    paybackText = t("payback_instant");
+  } else if(annualNetSave <= 0){
+    paybackText = t("payback_never");
+  } else {
+    const totalMonths = Math.ceil((netCapex / annualNetSave) * 12);
+    const yrs = Math.floor(totalMonths / 12);
+    const mos = totalMonths % 12;
+    paybackText = yrs > 0 ? t("payback_fmt", { y: yrs, m: mos }) : t("payback_months_only", { m: mos });
+  }
+
+  const cumNetProfit = (annualNetSave * st.evalYears) - netCapex;
+  let roiPctStr = "0.0";
+  if(netCapex > 0) roiPctStr = ((cumNetProfit / netCapex) * 100).toFixed(1);
+  else if(cumNetProfit > 0) roiPctStr = "∞";
+
+  // ステータス判定
+  const statusBox = $("statusBox");
+  statusBox.className = "status-box";
+  const miniBar = $("stickyMiniBar");
+  miniBar.className = "sticky-mini-bar";
+  const meterFill = $("meterFill");
+  let statusKey = "st_safe", shortKey = "st_short_safe";
+
+  if(loadPct <= st.safeLimitPct){
+    statusBox.classList.add("status-safe");
+    meterFill.style.background = "var(--safe)";
+    statusKey = "st_safe"; shortKey = "st_short_safe";
+  } else if(loadPct <= 100){
+    statusBox.classList.add("status-caution");
+    miniBar.classList.add("caution");
+    meterFill.style.background = "var(--caution)";
+    statusKey = "st_caution"; shortKey = "st_short_caution";
+  } else {
+    statusBox.classList.add("status-danger");
+    miniBar.classList.add("danger");
+    meterFill.style.background = "var(--danger)";
+    statusKey = "st_danger"; shortKey = "st_short_danger";
+  }
+
+  $("statusBadge").textContent = t(statusKey);
+  meterFill.style.width = clamp(loadPct, 0, 100).toFixed(1) + "%";
+  $("loadPctLabel").textContent = t("lbl_load_pct") + ": " + loadPct.toFixed(1) + "%";
+  $("safeLimitLabel").textContent = t("lbl_safe_cap") + ": " + st.safeLimitPct + "% / 100%";
+
+  if(headroomKva >= 0){
+    $("headroomText").textContent = t("headroom_ok", { limit: st.safeLimitPct, kva: formatComma(headroomKva, 1), kw: formatComma(headroomKw, 1) });
+    miniBar.textContent = t("mini_bar_ok", { pct: loadPct.toFixed(1), st: t(shortKey), kva: formatComma(headroomKva, 1) });
+  } else {
+    $("headroomText").textContent = t("headroom_over", { kva: formatComma(Math.abs(headroomKva), 1), kw: formatComma(headroomKw, 1) });
+    miniBar.textContent = t("mini_bar_over", { pct: loadPct.toFixed(1), st: t(shortKey), kva: formatComma(Math.abs(headroomKva), 1) });
+  }
+
+  // 自動アドバイス（バグ防止ガード必須）
+  const adviceBox = $("adviceBox");
+  adviceBox.innerHTML = "";
+  const comparePf = st.targetPf !== "" ? Number(st.targetPf) : 95;
+  if(st.currPf < comparePf){
+    const currKvaAtLoad = postPeakKw / (st.currPf / 100);
+    const impKvaAtLoad = postPeakKw / (comparePf / 100);
+    const savedKva = currKvaAtLoad - impKvaAtLoad;
+    if(savedKva > 0.05){
+      const d = document.createElement("div");
+      d.className = "advice-line";
+      d.textContent = t("adv_pf", { pf: comparePf, kva: formatComma(savedKva, 1) });
+      adviceBox.appendChild(d);
+    }
+  }
+  if(loadPct > st.safeLimitPct && totalAddKw > 0){
+    const maxSafeKw = safeLimitKva * (appliedPf / 100);
+    const allowedAddKw = maxSafeKw - (st.currPeakKw - st.cutKw);
+    const recDf = clamp(Math.floor((allowedAddKw / totalAddKw) * 100), 0, 100);
+    const d = document.createElement("div");
+    d.className = "advice-line";
+    d.textContent = t("adv_df", { df: recDf });
+    adviceBox.appendChild(d);
+  }
+
+  drawRoiSvgChart(netCapex, annualNetSave, st.evalYears);
+
+  const cur = st.currencySymbol;
+  $("resPostKw").textContent = formatComma(postPeakKw, 1) + " kW";
+  $("resPostKva").textContent = formatComma(postKva, 1) + " kVA";
+  $("resMonthlySave").textContent = cur + formatComma(Math.round(monthlySave));
+  $("resAnnualNet").textContent = cur + formatComma(Math.round(annualNetSave));
+  $("resNetCapex").textContent = cur + formatComma(Math.round(netCapex));
+  $("resPayback").textContent = paybackText;
+  $("resCumulative").textContent = t("cum_fmt", {
+    yr: st.evalYears,
+    net: (cumNetProfit >= 0 ? "+" : "-") + cur + formatComma(Math.abs(Math.round(cumNetProfit))),
+    roi: (Number(roiPctStr) > 0 ? "+" : "") + roiPctStr
+  });
+
+  lastCalc = { st, postPeakKw, postKva, loadPct, statusKey, annualNetSave, netCapex, paybackText, cumNetProfit, roiPctStr };
+}
+
+function buildSingleReportText(calc){
+  if(!calc) return "";
+  const s = calc.st, cur = s.currencySymbol;
+  const name = s.siteName.trim() || t("default_case_name");
+  return [
+    t("rep_title"),
+    "・" + t("rep_site") + ": " + name,
+    "・" + t("rep_trans") + ": " + formatComma(s.transKva) + " kVA (" + calc.loadPct.toFixed(1) + "% / " + t(calc.statusKey) + ")",
+    "・" + t("rep_post") + ": " + formatComma(calc.postPeakKw, 1) + " kW / " + formatComma(calc.postKva, 1) + " kVA",
+    "・" + t("rep_save") + ": " + cur + formatComma(Math.round(calc.annualNetSave)),
+    "・" + t("rep_capex") + ": " + cur + formatComma(Math.round(calc.netCapex)),
+    "・" + t("rep_payback") + ": " + calc.paybackText,
+    "・" + t("rep_roi") + " (" + s.evalYears + "y): " + (calc.cumNetProfit >= 0 ? "+" : "-") + cur + formatComma(Math.abs(Math.round(calc.cumNetProfit))) + " (" + calc.roiPctStr + "%)",
+    "・" + t("rep_url") + ": " + window.location.href
+  ].join("\n");
+}
+
+function getSavedCases(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_CASES_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch(e){ return []; }
+}
+
+function setSavedCases(arr){
+  try { localStorage.setItem(STORAGE_CASES_KEY, JSON.stringify(arr)); } catch(e){}
+}
+
+function renderSavedCases(){
+  const list = $("savedList");
+  const cases = getSavedCases();
+  list.innerHTML = "";
+  if(cases.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "hint";
+    empty.textContent = t("no_saved");
+    list.appendChild(empty);
+    return;
+  }
+  cases.forEach((item, idx) => {
+    const div = document.createElement("div");
+    div.className = "saved-item";
+    const cur = item.state.currencySymbol || "¥";
+    div.innerHTML = `
+      <div class="saved-top">
+        <span class="saved-name">${escapeHtml(item.name)}</span>
+        <div class="saved-actions">
+          <button type="button" class="btn-mini" data-act="load" data-idx="${idx}">${escapeHtml(t("btn_load"))}</button>
+          <button type="button" class="btn-mini" data-act="del" data-idx="${idx}">${escapeHtml(t("btn_del"))}</button>
+        </div>
+      </div>
+      <div class="saved-meta">
+        ${escapeHtml(formatComma(item.state.transKva))} kVA → ${escapeHtml(formatComma(item.summary.postKva, 1))} kVA (${escapeHtml(item.summary.loadPct.toFixed(1))}%) |
+        ${escapeHtml(t("rep_capex"))}: ${escapeHtml(cur + formatComma(Math.round(item.summary.netCapex)))} |
+        ${escapeHtml(t("rep_payback"))}: ${escapeHtml(item.summary.paybackText)}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+async function copyText(text, toastKey){
+  try {
+    if(navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+    }
+  } catch(e){}
+  showToast(t(toastKey || "toast_copied"));
+}
+
+function exportCasesCsv(){
+  const cases = getSavedCases();
+  if(cases.length === 0) return;
+  const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const rows = [[t("rep_site"), t("rep_trans") + " (kVA)", "Post (kVA)", "Load (%)", t("rep_capex"), t("rep_save"), t("rep_payback"), "ROI (%)"]];
+  cases.forEach(c => {
+    rows.push([
+      c.name, c.state.transKva, c.summary.postKva.toFixed(1), c.summary.loadPct.toFixed(1),
+      Math.round(c.summary.netCapex), Math.round(c.summary.annualNetSave), c.summary.paybackText, c.summary.roiPctStr
+    ]);
+  });
+  const csv = "\uFEFF" + rows.map(r => r.map(esc).join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "power_roi_comparison.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast(t("toast_csv"));
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || "light";
+  if(savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+
+  const savedLang = localStorage.getItem(STORAGE_LANG_KEY) || "auto";
+  $("langSelect").value = savedLang;
+
+  applyStateToUI(loadState());
+  updateLanguage(savedLang);
+
+  $("langSelect").addEventListener("change", e => {
+    localStorage.setItem(STORAGE_LANG_KEY, e.target.value);
+    updateLanguage(e.target.value);
+  });
+
+  $("themeBtn").addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(STORAGE_THEME_KEY, next);
+  });
+
+  $("shareBtn").addEventListener("click", async () => {
+    if(navigator.share){
+      try { await navigator.share({ title: t("app_h1"), text: t("share_text"), url: window.location.href }); return; } catch(e){}
+    }
+    await copyText(t("share_text") + "\n" + window.location.href, "toast_shared");
+  });
+
+  $("currencyPreset").addEventListener("change", e => { $("currencySymbol").value = e.target.value; recalculate(); });
+
+  document.querySelectorAll(".comma-num").forEach(inp => {
+    inp.addEventListener("input", () => recalculate());
+    inp.addEventListener("blur", () => {
+      if(inp.id === "targetPf" && inp.value.trim() === ""){ recalculate(); return; }
+      inp.value = formatComma(parseNum(inp.value, 0));
+      recalculate();
+    });
+  });
+  ["siteName", "currencySymbol"].forEach(id => $(id).addEventListener("input", () => recalculate()));
+  $("applyAvoidedCapex").addEventListener("change", () => recalculate());
+
+  document.querySelectorAll(".step-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = $(btn.getAttribute("data-target"));
+      const step = Number(btn.getAttribute("data-step"));
+      const curVal = parseNum(target.value, target.id === "targetPf" ? 85 : 0);
+      target.value = formatComma(Math.max(0, curVal + step));
+      flashInput(target);
+      recalculate();
+    });
+  });
+
+  // チップ → 追加設備リストへ1行追加
+  document.querySelectorAll(".add-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const name = t(chip.getAttribute("data-name-key"));
+      const kw = Number(chip.getAttribute("data-kw"));
+      equipList.push({ name, kw, qty: 1 });
+      renderEquipList();
+      recalculate();
+    });
+  });
+
+  $("addCustomRowBtn").addEventListener("click", () => {
+    equipList.push({ name: t("chip_name_custom"), kw: 10, qty: 1 });
+    renderEquipList();
+    recalculate();
+  });
+
+  $("clearEquipBtn").addEventListener("click", () => {
+    equipList = [];
+    renderEquipList();
+    recalculate();
+  });
+
+  $("equipRows").addEventListener("input", e => {
+    const idx = Number(e.target.getAttribute("data-idx"));
+    if(!equipList[idx]) return;
+    if(e.target.classList.contains("eq-name")) equipList[idx].name = e.target.value;
+    if(e.target.classList.contains("eq-kw")) equipList[idx].kw = Math.max(0, parseNum(e.target.value, 0));
+    if(e.target.classList.contains("eq-qty")) equipList[idx].qty = Math.max(0, parseNum(e.target.value, 0));
+    recalculate();
+  });
+
+  $("equipRows").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-del-idx]");
+    if(!btn) return;
+    equipList.splice(Number(btn.getAttribute("data-del-idx")), 1);
+    renderEquipList();
+    recalculate();
+  });
+
+  // レンジスライダー連動
+  $("sliderDemand").addEventListener("input", e => {
+    $("demandFactor").value = e.target.value;
+    recalculate();
+  });
+  $("sliderCut").addEventListener("input", e => {
+    $("cutKw").value = formatComma(Number(e.target.value));
+    recalculate();
+  });
+
+  $("resetDefaultBtn").addEventListener("click", () => {
+    applyStateToUI(Object.assign({}, DEFAULTS, { equipList: DEFAULTS.equipList.map(r => Object.assign({}, r)) }));
+    recalculate();
+    showToast(t("toast_reset"));
+  });
+
+  $("accordionToggle").addEventListener("click", () => {
+    const open = $("accordionPanel").classList.toggle("open");
+    $("accordionToggle").setAttribute("aria-expanded", String(open));
+    $("accordionIcon").textContent = open ? "▲" : "▼";
+  });
+
+  $("copySingleBtn").addEventListener("click", () => copyText(buildSingleReportText(lastCalc), "toast_copied"));
+  $("printBtn").addEventListener("click", () => window.print());
+
+  $("saveCaseBtn").addEventListener("click", () => {
+    if(!lastCalc) return;
+    const cases = getSavedCases();
+    const name = lastCalc.st.siteName.trim() || (t("default_case_name") + " #" + (cases.length + 1));
+    cases.unshift({
+      name,
+      state: lastCalc.st,
+      summary: {
+        postKva: lastCalc.postKva, loadPct: lastCalc.loadPct, netCapex: lastCalc.netCapex,
+        paybackText: lastCalc.paybackText, annualNetSave: lastCalc.annualNetSave,
+        cumNetProfit: lastCalc.cumNetProfit, roiPctStr: lastCalc.roiPctStr
+      }
+    });
+    setSavedCases(cases.slice(0, 30));
+    renderSavedCases();
+    showToast(t("toast_saved"));
+  });
+
+  $("savedList").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-act]");
+    if(!btn) return;
+    const idx = Number(btn.getAttribute("data-idx"));
+    const act = btn.getAttribute("data-act");
+    const cases = getSavedCases();
+    if(!cases[idx]) return;
+    if(act === "load"){
+      applyStateToUI(cases[idx].state);
+      $("siteName").value = cases[idx].name;
+      recalculate();
+      showToast(t("toast_loaded"));
+    } else if(act === "del"){
+      cases.splice(idx, 1);
+      setSavedCases(cases);
+      renderSavedCases();
+    }
+  });
+
+  $("copyCompareBtn").addEventListener("click", () => {
+    const cases = getSavedCases();
+    if(cases.length === 0) return;
+    const lines = [t("rep_title") + " (" + cases.length + ")"];
+    cases.forEach((c, i) => {
+      const cur = c.state.currencySymbol || "¥";
+      lines.push(
+        (i + 1) + ". " + c.name +
+        " | " + formatComma(c.state.transKva) + "kVA → " + formatComma(c.summary.postKva, 1) + "kVA (" + c.summary.loadPct.toFixed(1) + "%)" +
+        " | " + t("rep_capex") + ": " + cur + formatComma(Math.round(c.summary.netCapex)) +
+        " | " + t("rep_payback") + ": " + c.summary.paybackText
+      );
+    });
+    copyText(lines.join("\n"), "toast_copied");
+  });
+
+  $("exportCsvBtn").addEventListener("click", exportCasesCsv);
+
+  $("openTermsLink").addEventListener("click", e => { e.preventDefault(); $("termsModal").classList.add("show"); });
+  $("closeTermsBtn").addEventListener("click", () => $("termsModal").classList.remove("show"));
+});
+})();
+</script>
+</body>
+</html>
